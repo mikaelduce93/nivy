@@ -42,6 +42,7 @@ main{padding:14px 0 96px;gap:14px}
 .rc .ent strong{font-size:16px;overflow-wrap:anywhere}
 .rc .ent span{font-size:13px;color:var(--craie-2)}
 .offert{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 14px;border-radius:10px;border:1px solid var(--ok);color:var(--ok)}
+.alerteP{border-color:var(--alerte,#c9521c)}
 .repli{padding:0;gap:0}
 .repli summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 14px;cursor:pointer;font:400 18px/1.1 var(--f-titre);text-transform:uppercase}
 .repli summary::after{content:"+";font:400 22px var(--f-texte);color:var(--soleil)}
@@ -160,14 +161,26 @@ function lireResa(d){
     expire:d.expire_le||null,montant:Math.max(0,Number(d.montant)||0),origine:String(d.origine||"resa"),cree:d.cree_le||null,
     payeLe:d.paye_le||null,payePar:String(d.paye_par||""),payeMoyen:String(d.paye_moyen||""),confirmeLe:d.confirme_le||null,relanceLe:d.relance_le||null};
 }
+// paiements annoncés par le prestataire que le système n'a pas pu valider seul
+let PA=[];
+const MOTIFS={montant:"le montant ne correspond pas",introuvable:"code de réservation inconnu",annulee:"réservation annulée",deja_paye:"réservation déjà payée (paiement en double ?)",complet:"plus de place : délai dépassé et places revendues",places:"validé, mais les places précises sont à redonner"};
+function alertesPaiement(){
+  return PA.map(p=>h("div",{class:"resa alerteP"},
+    h("div",{class:"resa-tete"},h("strong",null,"Paiement à vérifier"),h("span",{class:"num"},(p.montant!=null?mad(p.montant):"montant inconnu")+" · "+(p.code||"sans code"))),
+    h("div",{class:"resa-info"},h("span",null,"Reçu le "+jourHeure(p.recu_le)+" : "+(MOTIFS[p.resultat]||p.resultat)+".")),
+    h("div",{class:"rang"},
+      p.code?h("button",{class:"bt petit",type:"button",onclick:()=>{ filtre.f="tout"; filtre.q=p.code; const q=$("#q"); if(q) q.value=p.code; majRegistre(); }},"Voir la réservation"):null,
+      h("button",{class:"bt petit",type:"button",onclick:()=>ecrire(()=>sb.from("paiements").update({vu:true}).eq("id",p.id)).catch(()=>{})},"C'est réglé"))));
+}
 let enCharge=false, aRecharger=false, pret=false;
 async function charger(){
   if(enCharge){ aRecharger=true; return; }
   enCharge=true;
   try{
-    const [g,t,r,c,l,e]=await Promise.all([
+    const [g,t,r,c,l,e,pa]=await Promise.all([
       sb.from("reglages").select("*").eq("id",1).maybeSingle(), sb.from("tables_salle").select("id,vip"),
-      sb.from("reservations").select("*"), sb.from("cartes").select("*"), sb.from("lignes").select("*"), sb.from("equipe").select("email,admin")]);
+      sb.from("reservations").select("*"), sb.from("cartes").select("*"), sb.from("lignes").select("*"), sb.from("equipe").select("email,admin"),
+      sb.from("paiements").select("id,recu_le,code,montant,resultat").eq("vu",false).order("recu_le",{ascending:false}).limit(20)]);
     const err=g.error||t.error||r.error||c.error||l.error;
     if(err||!g.data) throw err||new Error("vide");
     G=g.data;
@@ -176,6 +189,7 @@ async function charger(){
     C=c.data.filter(d=>normCode(d.id)===d.id).map(x=>({id:x.id,resa:String(x.resa||""),nom:String(x.nom||""),consos:Math.max(0,Math.floor(Number(x.consos))||0),boisson:!!x.boisson,tapas:!!x.tapas}));
     L=l.data.map(x=>({id:x.id,resa:String(x.resa||""),nom:String(x.nom||"Article"),prix:Math.max(0,Number(x.prix)||0),q:Math.max(1,Math.floor(Number(x.q))||1)}));
     E=e.error?[]:e.data;
+    PA=pa.error?[]:pa.data;
     $("#etat").hidden=true;
     if(pret) try{ maj(); }catch(x){ console.error(x); }
   }catch(err){ const et=$("#etat"); et.textContent="Le registre est inaccessible pour le moment. Ce que vous voyez peut ne pas être à jour."; et.hidden=false; }
@@ -533,6 +547,7 @@ function vueRegistre(racine){
     h("div",{class:"rang",style:"justify-content:space-between"},h("h2",{class:"titre-vue"},"Registre"),h("span",{class:"etiq num",id:"cptR"})),
     h("input",{id:"q",class:"cherche",type:"search",autocomplete:"off","aria-label":"Chercher un nom, un code, un téléphone",placeholder:"Chercher un nom, un code, un téléphone",value:filtre.q,oninput:e=>{filtre.q=e.target.value;majRegistre();}}),
     h("div",{class:"filtres",id:"filtres"},FILTRES.map(([k,v])=>h("button",{type:"button","data-f":k,onclick:()=>{filtre.f=k;majRegistre();}},v))),
+    h("div",{class:"lignes",id:"alertesP"}),
     h("div",{class:"lignes",id:"lignes"}),
     h("div",{class:"rang"},
       h("button",{class:"bt petit",type:"button",onclick:()=>formResa({zone:"s2",porte:true})},"Entrée sur place"),
@@ -555,6 +570,7 @@ function majRegistre(){
   const l=filtrees(), b=bilan();
   for(const bt of document.querySelectorAll("#filtres button")){ bt.setAttribute("aria-pressed",String(bt.dataset.f===filtre.f)); if(bt.dataset.f==="attente") bt.textContent="À encaisser"+(b.attente?" ("+b.attente+")":""); if(bt.dataset.f==="prevenir"){ const n=R.filter(aPrevenir).length; bt.textContent="À prévenir"+(n?" ("+n+")":""); } }
   $("#cptR").textContent=b.arrives+" venus / "+b.inscrits+" inscrits";
+  $("#alertesP").replaceChildren(...alertesPaiement());
   $("#lignes").replaceChildren(...(l.length?l.map(ligneCourte):[h("p",{class:"vide"},R.length?"Aucune réservation ne correspond.":"Le registre est vide. Les réservations en ligne arrivent ici toutes seules.")]));
 }
 function copier(texte,ok){ navigator.clipboard.writeText(texte).then(()=>toast(ok),()=>toast("Copie refusée par le navigateur")); }
