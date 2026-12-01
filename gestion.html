@@ -9,6 +9,44 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="commun.css">
+<style>
+/* Gestion au format téléphone : un écran court par tâche, onglets sous le pouce */
+.haut{background:var(--nuit)}
+.haut .cadre{padding-top:10px;padding-bottom:10px}
+.haut-txt{flex-direction:row;align-items:baseline;gap:10px;flex-wrap:wrap}
+.haut .etiq,.disque{display:none}
+.haut h1{font-size:22px}
+.quand{font:600 11px/1.2 var(--f-texte);letter-spacing:.12em;color:var(--craie-2)}
+.onglets{top:auto;bottom:0;left:0;right:0;position:fixed;border-bottom:0;border-top:1px solid var(--ligne);background:#0f0503}
+.onglets .cadre{max-width:560px;padding:0;gap:0;overflow:visible}
+.onglets a,.onglets a:not([aria-current]):hover{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 12px;border:0;border-radius:0;background:none;color:#c4a184;font:600 11px/1 var(--f-texte);letter-spacing:.1em}
+.onglets a[aria-current="page"]{background:none;color:var(--soleil)}
+main{padding:14px 0 96px;gap:14px}
+.bloc{padding:14px;gap:12px}
+.toast{bottom:84px}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mini div{min-width:0;padding:8px;border-radius:12px;background:var(--nuit-2);border:1px solid var(--ligne);display:flex;flex-direction:column;gap:3px}
+.mini span{font:600 10px/1.1 var(--f-texte);letter-spacing:.08em;text-transform:uppercase;color:var(--craie-2)}
+.mini b{font:400 17px/1.1 var(--f-titre)} .mini small{font:600 11px var(--f-texte);color:var(--craie-2)}
+.mini .v span{color:var(--soleil)} .mini .e span{color:var(--rose)} .mini .f span{color:var(--lilas)}
+.seg{display:flex;border:1px solid var(--ligne);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:transparent;font-weight:600;color:var(--craie-2)}
+.seg button[aria-pressed="true"]{background:var(--soleil);color:#170804}
+.salle{display:flex;flex-direction:column;gap:12px}
+.scan{flex-direction:column;gap:6px;min-height:150px;border-radius:22px;font:400 22px/1.1 var(--f-titre);text-transform:uppercase}
+.scan small{font:600 13px/1.3 var(--f-texte);text-transform:none;letter-spacing:0}
+.titre-vue{font:400 22px/1.1 var(--f-titre);text-transform:uppercase}
+.cherche{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--ligne);background:var(--nuit-2);color:var(--craie)}
+.resa.rc{flex-direction:row;align-items:center;gap:10px;padding:8px 10px}
+.rc .ent{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:4px 0;border:0;background:none;text-align:left}
+.rc .ent strong{font-size:16px;overflow-wrap:anywhere}
+.rc .ent span{font-size:13px;color:var(--craie-2)}
+.repli{padding:0;gap:0}
+.repli summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 14px;cursor:pointer;font:400 18px/1.1 var(--f-titre);text-transform:uppercase}
+.repli summary::after{content:"+";font:400 22px var(--f-texte);color:var(--soleil)}
+.repli[open] summary::after{content:"–"}
+.repli-corps{display:flex;flex-direction:column;gap:12px;padding:0 14px 14px}
+</style>
 </head>
 <body>
 <header class="haut">
@@ -16,7 +54,7 @@
     <div class="haut-txt">
       <span class="etiq">Les Dimanches de Serge</span>
       <h1>Memphis</h1>
-      <span class="quand">Gestion · 6 décembre, 16h – 22h</span>
+      <span class="quand">GESTION · 6 DÉC.</span>
     </div>
     <svg class="disque" viewBox="0 0 120 120" aria-hidden="true">
       <circle cx="60" cy="60" r="58" fill="#0c0402" stroke="#5c2a12" stroke-width="1"/>
@@ -30,10 +68,10 @@
 </header>
 <nav class="onglets" id="onglets" aria-label="Écrans de l'équipe" hidden>
   <div class="cadre">
-    <a href="#service" data-v="service">Service</a>
-    <a href="#plan" data-v="plan">Plan de salle</a>
-    <a href="#registre" data-v="registre">Registre</a>
-    <a href="#reglages" data-v="reglages">Réglages</a>
+    <a href="#service" data-v="service"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 12h8"/></svg><span>Service</span></a>
+    <a href="#plan" data-v="plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg><span>Plan</span></a>
+    <a href="#registre" data-v="registre"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg><span>Registre</span></a>
+    <a href="#reglages" data-v="reglages"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="M5 5l2 2"/><path d="M17 17l2 2"/><path d="M19 5l-2 2"/><path d="M7 17l-2 2"/></svg><span>Réglages</span></a>
   </div>
 </nav>
 <div class="cadre">
@@ -304,12 +342,13 @@ const champCarte = idc => h("form",{class:"rang",onsubmit:e=>{ e.preventDefault(
 /* ---------- Vue : service (barmans et serveurs) ---------- */
 function vueService(racine){
   racine.append(
-    h("section",{class:"bloc"},h("header",null,h("h2",null,"Scanner une carte")),
-      h("label",{class:"bt fort scan"},"Scanner le QR code",h("input",{id:"scan",type:"file",accept:"image/*",capture:"environment",onchange:scanner})),
-      h("p",{class:"aide"},"Le téléphone ouvre l'appareil photo : cadrez le QR code de la carte, prenez la photo, la fiche s'ouvre. Bar : « Servir une consommation ». Salle : « Ouvrir la note »."),
-      champCarte("no-carte-s")),
+    h("label",{class:"bt fort scan"},
+      s("svg",{width:44,height:44,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},s("path",{d:"M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"})),
+      h("span",null,"Scanner une carte"),h("small",null,"Bar : servir un verre · Salle : ouvrir la note"),
+      h("input",{id:"scan",type:"file",accept:"image/*",capture:"environment",onchange:scanner})),
+    champCarte("no-carte-s"),
     h("section",{class:"bloc"},h("header",null,h("h2",null,"Notes en cours"),h("span",{class:"etiq num",id:"cptN"})),
-      h("label",{class:"champ"},h("span",null,"Ouvrir une note par nom de réservation"),h("input",{id:"qn",type:"search",autocomplete:"off",oninput:majService})),
+      h("input",{id:"qn",class:"cherche",type:"search",autocomplete:"off","aria-label":"Ouvrir la note d'une réservation",placeholder:"Ouvrir la note d'une réservation",oninput:majService}),
       h("div",{class:"lignes",id:"notes"})));
 }
 function majService(){
@@ -389,63 +428,68 @@ function formResa(o){
 }
 
 /* ---------- Vue : plan ---------- */
+let salleVue="s1";
 function vuePlan(racine){
-  racine.append(h("div",{class:"tuiles",id:"tuiles"}),
-    h("section",{class:"bloc"},
-      h("header",null,h("h2",null,"Salle du concert"),h("span",{class:"etiq num",id:"cpt1"})),
-      h("div",{class:"legende"},h("span",null,h("i",{class:"l-vip"}),"Table VIP"),h("span",null,h("i",{class:"l-std"}),"Table normale"),h("span",null,h("i",{class:"l-pris"}),"Place prise")),
-      h("p",{class:"aide"},"Touchez une table pour réserver ou la passer en VIP. Les places bloquées par une réservation en ligne en attente de paiement comptent comme prises."),
-      h("div",{class:"plan-defile",id:"plan1"}),
-      h("div",{class:"cartes",id:"cartes"})),
-    h("section",{class:"bloc",id:"salle2"}),
-    h("section",{class:"bloc",id:"salle3"}));
+  racine.append(h("div",{class:"mini",id:"tuiles"}),h("p",{class:"aide num",id:"recette"}),
+    h("div",{class:"seg",id:"seg",role:"group","aria-label":"Salle affichée"},[["s1","Concert"],["s2","Écran"],["s3","En face"]].map(([k,v])=>h("button",{type:"button","data-s":k,onclick:()=>{ salleVue=k; majPlan(); }},v))),
+    h("div",{class:"salle",id:"salle"}));
 }
 function majPlan(){
-  const b=bilan();
-  $("#tuiles").replaceChildren(
-    h("div",{class:"tuile vip"},h("span",{class:"etiq"},"Tables VIP"),h("b",{class:"num"},b.vipO,h("small",null," / "+b.vipP)),h("span",null,"places prises")),
-    h("div",{class:"tuile std"},h("span",{class:"etiq"},"Tables normales"),h("b",{class:"num"},b.stdO,h("small",null," / "+b.stdP)),h("span",null,"places prises")),
-    h("div",{class:"tuile s2"},h("span",{class:"etiq"},"Salle écran"),h("b",{class:"num"},b.e,h("small",null," entrées")),h("span",{class:"num"},b.pres+" dans la salle")),
-    h("div",{class:"tuile s3"},h("span",{class:"etiq"},"Salle d'en face"),h("b",{class:"num"},b.o3,h("small",null," / "+config.cap3)),h("span",null,"places prises")),
-    h("div",{class:"tuile large"},h("span",{class:"etiq"},"Recette prévue"),h("b",{class:"num"},Math.round(b.prevu).toLocaleString("fr-FR"),h("small",null," MAD")),h("span",{class:"num"},"dont "+mad(b.paye)+" payés"+(b.attente?" · "+pl(b.attente,"paiement")+" en attente":""))));
-  $("#cpt1").textContent=(b.vipO+b.stdO)+" / "+TOTAL1+" places";
-  $("#plan1").replaceChildren(planConcert(feuilleTable,{pris:t=>prisDe(t.id).tous}));
-  $("#cartes").replaceChildren(...S1.map(t=>{ const p=places(t),o=Math.min(occ(t.id),p),vip=estVip(t.id);
-    return h("button",{class:"carte"+(vip?" vip":""),type:"button",onclick:()=>feuilleTable(t.id)},
-      h("div",{class:"ligne"},h("strong",null,t.nom),h("span",{class:"badge"+(vip?" vip":"")},vip?"VIP":"Normale")),
-      h("div",{class:"jauge"},h("i",{style:"width:"+(100*o/p)+"%"})),
-      h("div",{class:"ligne num"},h("span",null,o+" / "+p+" places"),h("span",null,o>=p?"Complète":pl(p-o,"libre")))); }));
-  const plein=b.pres>=config.cap2;
-  $("#salle2").replaceChildren(
-    h("header",null,h("h2",null,"Salle écran"),h("span",{class:"badge s2"},"Entrée + "+pl(config.consos,"conso"))),
-    h("p",{class:"aide"},"On y passe pour écouter : TV, DJ, placement libre, pas de plafond d'entrées. Marquez les sorties dans le registre pour savoir combien de personnes sont dans la salle."),
-    h("div",{class:"jauge gros s2"},h("i",{style:"width:"+Math.min(100,100*b.e/Math.max(1,config.objectif2))+"%"})),
-    h("div",{class:"carte s2c"},
-      h("div",{class:"ligne num"},h("span",null,pl(b.e,"entrée")+" sur la journée"),h("span",null,"objectif "+config.objectif2)),
-      h("div",{class:"ligne num"},h("span",null,b.pres+" dans la salle maintenant"),h("span",{class:plein?"alerte":""},plein?"salle pleine ("+config.cap2+")":"confort "+config.cap2))),
-    h("div",{class:"rang"},h("button",{class:"bt fort",id:"porte",type:"button",onclick:()=>formResa({zone:"s2",porte:true})},"Entrée sur place"),h("button",{class:"bt",type:"button",onclick:()=>formResa({zone:"s2"})},"Réserver des entrées")),
-    h("div",{class:"plan-defile"},planEcran()));
-  const l3=Math.max(0,config.cap3-b.o3);
-  $("#salle3").replaceChildren(
-    h("header",null,h("h2",null,"Salle d'en face"),h("span",{class:"badge s3"},"Plan à venir")),
-    h("p",{class:"aide"},"Même entrée que la salle écran, avec les consommations offertes ; les clients y commandent en plus à la carte. Les réservations se comptent en places en attendant le plan."),
-    h("div",{class:"jauge gros s3"},h("i",{style:"width:"+Math.min(100,100*b.o3/Math.max(1,config.cap3))+"%"})),
-    h("div",{class:"carte s3c"},h("div",{class:"ligne num"},h("span",null,b.o3+" / "+config.cap3+" places"),h("span",null,l3?pl(l3,"libre"):"Complète"))),
-    h("div",{class:"rang"},h("button",{class:"bt fort",id:"resa3",type:"button",disabled:l3<1,onclick:()=>formResa({zone:"s3"})},"Nouvelle réservation"),h("button",{class:"bt",type:"button",onclick:()=>{filtre.f="s3";aller("registre");}},"Voir les réservations")));
+  const b=bilan(), t=(c,l,v,p)=>h("div",{class:c},h("span",null,l),h("b",{class:"num"},v),h("small",{class:"num"},p));
+  $("#tuiles").replaceChildren(t("v","VIP",b.vipO+"/"+b.vipP,"places"),t("","Tables",b.stdO+"/"+b.stdP,"places"),t("e","Écran",String(b.e),b.pres+" sur place"),t("f","En face",b.o3+"/"+config.cap3,"places"));
+  $("#recette").textContent="Recette prévue "+mad(b.prevu)+", dont "+mad(b.paye)+" payés"+(b.attente?" · "+pl(b.attente,"paiement")+" en attente":"")+".";
+  for(const bt of document.querySelectorAll("#seg button")) bt.setAttribute("aria-pressed",String(bt.dataset.s===salleVue));
+  const z=$("#salle");
+  if(salleVue==="s1"){
+    z.replaceChildren(
+      h("div",{class:"legende"},h("span",null,h("i",{class:"l-vip"}),"VIP"),h("span",null,h("i",{class:"l-std"}),"Table"),h("span",null,h("i",{class:"l-pris"}),"Place prise"),h("span",null,"Touchez une table.")),
+      h("div",{class:"plan-defile",id:"plan1"},planConcert(feuilleTable,{pris:t=>prisDe(t.id).tous})));
+  } else if(salleVue==="s2"){
+    const plein=b.pres>=config.cap2;
+    z.replaceChildren(
+      h("div",{class:"jauge gros s2"},h("i",{style:"width:"+Math.min(100,100*b.e/Math.max(1,config.objectif2))+"%"})),
+      h("div",{class:"carte s2c"},
+        h("div",{class:"ligne num"},h("span",null,pl(b.e,"entrée")+" sur la journée"),h("span",null,"objectif "+config.objectif2)),
+        h("div",{class:"ligne num"},h("span",null,b.pres+" dans la salle maintenant"),h("span",{class:plein?"alerte":""},plein?"salle pleine ("+config.cap2+")":"confort "+config.cap2))),
+      h("button",{class:"bt fort grand",id:"porte",type:"button",onclick:()=>formResa({zone:"s2",porte:true})},"Entrée sur place"),
+      h("button",{class:"bt",type:"button",onclick:()=>formResa({zone:"s2"})},"Réserver des entrées"),
+      h("p",{class:"aide"},"Entrée avec "+pl(config.consos,"consommation")+", placement libre, pas de plafond. Marquez les sorties dans le registre."));
+  } else {
+    const l3=Math.max(0,config.cap3-b.o3);
+    z.replaceChildren(
+      h("div",{class:"jauge gros s3"},h("i",{style:"width:"+Math.min(100,100*b.o3/Math.max(1,config.cap3))+"%"})),
+      h("div",{class:"carte s3c"},h("div",{class:"ligne num"},h("span",null,b.o3+" / "+config.cap3+" places"),h("span",null,l3?pl(l3,"libre"):"Complète"))),
+      h("button",{class:"bt fort grand",id:"resa3",type:"button",disabled:l3<1,onclick:()=>formResa({zone:"s3"})},"Nouvelle réservation"),
+      h("button",{class:"bt",type:"button",onclick:()=>{ filtre.f="s3"; aller("registre"); }},"Voir les réservations"),
+      h("p",{class:"aide"},"Même entrée que la salle écran, puis commande à la carte. Comptée en places en attendant le plan."));
+  }
 }
 
 /* ---------- Vue : registre ---------- */
 const FILTRES=[["tout","Toutes"],["attente","À encaisser"],["s1","Concert"],["s2","Écran"],["s3","En face"],["option","À confirmer"],["attendus","Attendus"],["arrivee","Sur place"],["expiree","Expirées"],["annulee","Annulées"]];
+const ouvertes=new Set();
+function ligneCourte(r){
+  if(ouvertes.has(r.id)){ const el=ligneResa(r,false);
+    el.querySelector(".resa-tete").prepend(h("button",{class:"bt petit",type:"button","aria-expanded":"true",onclick:()=>{ ouvertes.delete(r.id); majRegistre(); }},"Réduire"));
+    return el; }
+  const cat=catDe(r), exp=expiree(r);
+  const geste = r.statut==="attente"&&!exp&&filtre.f==="attente" ? ["Paiement reçu",()=>paiementRecu(r)]
+    : (r.statut==="option"||r.statut==="confirmee") ? ["Arrivé",()=>majResa(r,{statut:"arrivee"})] : null;
+  return h("div",{class:"resa rc "+CATS[cat][0]+(actif(r)?"":" annulee")},
+    h("button",{class:"ent",type:"button","aria-expanded":"false",onclick:()=>{ ouvertes.add(r.id); majRegistre(); }},
+      h("strong",null,r.nom||"Sans nom"),
+      h("span",{class:"num"},r.pers+" pers. · "+(r.zone==="s1"?(T1[r.table]?T1[r.table].nom:"Table ?")+(cat==="vip"?" VIP":""):ZONES[r.zone])+" · "+mad(prixDe(r))+(r.paye?" · payé":""))),
+    geste ? h("button",{class:"bt petit fort",type:"button",onclick:geste[1]},geste[0]) : h("span",{class:"pastille "+(exp?"expiree":r.statut)},exp?"Expirée":STATUTS[r.statut]));
+}
 function vueRegistre(racine){
-  racine.append(h("section",{class:"bloc"},
-    h("header",null,h("h2",null,"Registre"),h("span",{class:"etiq num",id:"cptR"})),
-    h("label",{class:"champ"},h("span",null,"Chercher un nom, un code, un téléphone"),h("input",{id:"q",type:"search",autocomplete:"off",value:filtre.q,oninput:e=>{filtre.q=e.target.value;majRegistre();}})),
+  racine.append(
+    h("div",{class:"rang",style:"justify-content:space-between"},h("h2",{class:"titre-vue"},"Registre"),h("span",{class:"etiq num",id:"cptR"})),
+    h("input",{id:"q",class:"cherche",type:"search",autocomplete:"off","aria-label":"Chercher un nom, un code, un téléphone",placeholder:"Chercher un nom, un code, un téléphone",value:filtre.q,oninput:e=>{filtre.q=e.target.value;majRegistre();}}),
     h("div",{class:"filtres",id:"filtres"},FILTRES.map(([k,v])=>h("button",{type:"button","data-f":k,onclick:()=>{filtre.f=k;majRegistre();}},v))),
-    champCarte("no-carte"),
+    h("div",{class:"lignes",id:"lignes"}),
     h("div",{class:"rang"},
-      h("button",{class:"bt fort petit",type:"button",onclick:()=>formResa({zone:"s2",porte:true})},"Entrée sur place"),
-      h("button",{class:"bt petit",type:"button",onclick:copierListe},"Copier la liste")),
-    h("div",{class:"lignes",id:"lignes"})));
+      h("button",{class:"bt petit",type:"button",onclick:()=>formResa({zone:"s2",porte:true})},"Entrée sur place"),
+      h("button",{class:"bt petit",type:"button",onclick:copierListe},"Copier la liste")));
 }
 function filtrees(){
   const q=sansAccent(filtre.q.trim()), f=filtre.f;
@@ -462,8 +506,8 @@ function filtrees(){
 function majRegistre(){
   const l=filtrees(), b=bilan();
   for(const bt of document.querySelectorAll("#filtres button")){ bt.setAttribute("aria-pressed",String(bt.dataset.f===filtre.f)); if(bt.dataset.f==="attente") bt.textContent="À encaisser"+(b.attente?" ("+b.attente+")":""); }
-  $("#cptR").textContent=b.arrives+" venus / "+b.inscrits+" inscrits · "+pl(C.filter(c=>R.some(r=>r.id===c.resa)).length,"carte");
-  $("#lignes").replaceChildren(...(l.length?l.map(r=>ligneResa(r,false)):[h("p",{class:"vide"},R.length?"Aucune réservation ne correspond.":"Le registre est vide. Les réservations en ligne arrivent ici toutes seules.")]));
+  $("#cptR").textContent=b.arrives+" venus / "+b.inscrits+" inscrits";
+  $("#lignes").replaceChildren(...(l.length?l.map(ligneCourte):[h("p",{class:"vide"},R.length?"Aucune réservation ne correspond.":"Le registre est vide. Les réservations en ligne arrivent ici toutes seules.")]));
 }
 function copier(texte,ok){ navigator.clipboard.writeText(texte).then(()=>toast(ok),()=>toast("Copie refusée par le navigateur")); }
 function copierListe(){
@@ -523,8 +567,20 @@ function maj(){
     if(att||feuille.att) feuilleCarte(feuille.id); else feuille.rendre();
   }
 }
+const plis=new Set();
+function plier(racine){
+  for(const sec of [...racine.querySelectorAll(":scope > section.bloc")]){
+    const tete=sec.querySelector(":scope > header"), titre=tete?tete.textContent:"Réglages";
+    const d=h("details",{class:"bloc repli"},h("summary",null,titre)), corps=h("div",{class:"repli-corps"});
+    if(tete) tete.remove(); corps.append(...sec.childNodes); d.append(corps);
+    if(plis.has(titre)) d.open=true;
+    d.addEventListener("toggle",()=>{ if(d.open) plis.add(titre); else plis.delete(titre); });
+    sec.replaceWith(d);
+  }
+}
 function monter(){
   const racine=$("#vue"); racine.replaceChildren(); MONTER[vue](racine);
+  if(vue==="reglages") plier(racine);
   for(const a of document.querySelectorAll("#onglets a")){ if(a.dataset.v===vue) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); }
   if(vue!=="reglages") maj();
 }
