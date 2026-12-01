@@ -131,7 +131,7 @@ function planConcert(surClic,o={}){
     s("text",{x:505,y:160,"text-anchor":"middle","font-size":22},"BAR"),
     s("rect",{class:"piste",x:150,y:540,width:280,height:135,rx:14}),
     s("text",{x:290,y:614,"text-anchor":"middle","font-size":17},"PISTE"),
-    s("rect",{class:"zone",x:225,y:700,width:130,height:90,rx:6}),
+    s("rect",{class:"zone scene",x:225,y:700,width:130,height:90,rx:6}),
     s("text",{x:290,y:752,"text-anchor":"middle","font-size":19},"SCÈNE"),
     s("path",{class:"mur",d:"M1 110 A70 70 0 0 1 1 250"}),
     s("text",{x:12,y:185,"font-size":13},"ENTRÉE"),

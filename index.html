@@ -8,7 +8,7 @@
 <title>Memphis · Les Dimanches de Serge · 6 décembre à El Cenador</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Memphis · Les Dimanches de Serge">
-<meta property="og:description" content="Dimanche 6 décembre, 16h – 22h, à El Cenador (phare d'El Hank). Un groupe, un DJ, la paella à table. Choisissez votre place.">
+<meta property="og:description" content="Dimanche 6 décembre, 16h – 22h, à El Cenador (phare d'El Hank). Dîner-concert blues, soul et rock'n'roll : un groupe, un DJ, la paella à table. Choisissez votre place.">
 <meta property="og:image" content="https://sergeproduction.com/memphis-site/affiche.jpg">
 <meta property="og:url" content="https://reservation-memphis.sergeproduction.com/">
 <meta name="twitter:card" content="summary_large_image">
@@ -294,6 +294,25 @@ body.tunnel main{padding-bottom:18px}
 @keyframes appel{50%{stroke-width:7px;filter:drop-shadow(0 0 9px #f2a23a)}}
 @media (prefers-reduced-motion:reduce){.tb.appel .forme{animation:none}}
 @media (max-height:700px){.pastilles button{min-height:40px}.acc-aide{font-size:12px}.plan.plan-acc{flex-basis:236px}}
+/* Plan plus lisible : tables pleines de couleur, chiffres gros, murs et scène marqués */
+.plan .mur{stroke:rgba(224,191,159,.55);stroke-width:3}
+.plan .zone{fill:var(--panneau-2);stroke:rgba(224,191,159,.45);stroke-width:2}
+.plan .zone.scene{fill:rgba(242,162,58,.22);stroke:var(--ambre);stroke-width:3}
+.plan .piste{stroke:var(--sable);stroke-width:2.5;stroke-dasharray:7 7}
+.plan svg>text{fill:var(--creme);font-size:19px}
+.plan .tb.vip .forme{fill:var(--ambre);stroke:var(--ambre)}
+.plan .tb.std .forme{fill:var(--creme);stroke:var(--creme)}
+.plan .tb text.no{fill:var(--encre);font-size:31px}
+.plan .tb .sg{stroke-width:3;fill:var(--nuit)}
+.plan .tb .sg.pris{fill:#7a6a5c;stroke:#7a6a5c}
+.plan .tb .joint{stroke:var(--encre);opacity:.25}
+.plan .tb.pleine{opacity:1}
+.plan .tb.pleine .forme{fill:#4a3f37;stroke:#7a6a5c}
+.plan .tb.pleine text.no{fill:#b9a898}
+.plan .tb.sel .forme{stroke:#fff;stroke-width:6}
+.plan .tb:focus-visible .forme{stroke:#fff;stroke-width:6}
+.acc-legende .v::first-letter,.acc-legende span:nth-child(2)::first-letter{font-size:1.2em}
+.pastilles .puce-bt{flex:1;min-width:0;padding:0 4px;font-size:clamp(11.5px,3.4vw,13px);letter-spacing:0;text-transform:none}
 </style>
 </head>
 <body>
@@ -395,7 +414,8 @@ function majAccueil(){
   if(b) b.textContent=r.s3===null?"":r.s3>0?" · "+pl(r.s3,"place"):" · complet";
   if(p){ // à la première visite, une table libre bat doucement pour montrer que le plan se touche
     const libre=t=>prisC(T1[t.id]).size<places(t), cible=appelFait?null:(S1.find(t=>estVip(t.id)&&libre(t))||S1.find(libre));
-    p.replaceChildren(planConcert(versTable,{pris:prisC,libres:true,appel:cible?cible.id:null})); if(D) appelFait=true; }
+    const plan=planConcert(versTable,{pris:prisC,libres:true,appel:cible?cible.id:null}); plan.setAttribute("viewBox","0 92 580 708");   // sans la bande vide du haut : le plan est plus grand
+    p.replaceChildren(plan); if(D) appelFait=true; }
 }
 /* Volets et film s'ouvrent par-dessus la salle. Le bouton « retour » du téléphone les ferme au lieu de quitter la page. */
 function empile(){ try{ history.pushState({couche:1},""); }catch(e){} }
@@ -420,7 +440,7 @@ function film(avecSon){
   v.addEventListener("ended",fin);
   document.body.append(h("div",{class:"film",id:"film",role:"dialog","aria-label":"Le mot de Serge"},v,
     h("div",{class:"film-bas"},h("span",{class:"script"},"Serge vous invite"),
-      h("p",{class:"film-quoi"},"Dîner-concert soul & rock'n'roll",h("br"),"Dimanche 6 décembre, 16 h · El Cenador, Casablanca"),
+      h("p",{class:"film-quoi"},"Dîner-concert blues, soul & rock'n'roll",h("br"),"Dimanche 6 décembre, 16 h · El Cenador, Casablanca"),
       h("div",{class:"film-bt"},son,h("button",{class:"bt fort",type:"button",id:"film-fin",onclick:fin},h("span",null,"Choisir ma table"),h("b",null,"›"))))));
   v.play().catch(()=>{});
 }
@@ -433,7 +453,7 @@ function vueAccueil(v){
   const entree=o=>()=>{ dem.offre=o; dem.table=null; dem.sieges=[]; aller("demande"); };
   const zone=(id,titre,sous,o)=>h("button",{class:"zone-bt",id,type:"button",disabled:!ouvert,onclick:entree(o)},h("strong",null,titre),h("span",{class:"l2"},sous));
   const programme=()=>volet("le programme","De 16 heures à 22 heures",
-    h("p",{class:"chapo-l"},"Sur scène, sept musiciens : une chanteuse et un chanteur soul, saxophone, piano, guitare, basse, batterie. Aux platines, le DJ. Rock'n'roll, soul, rhythm'n'blues, d'Elvis à Otis Redding."),
+    h("p",{class:"chapo-l"},"Sur scène, sept musiciens : une chanteuse et un chanteur soul, saxophone, piano, guitare, basse, batterie. Aux platines, le DJ. Blues, soul, rock'n'roll et rhythm'n'blues, d'Elvis à Otis Redding."),
     h("ol",{class:"prog"},
       heure("16h","Les portes s'ouvrent","Les tapas, les premiers disques, le soleil qui descend sur l'océan."),
       heure("18h","La paella arrive","Le groupe monte sur scène pour son tour de chant."),
@@ -453,20 +473,21 @@ function vueAccueil(v){
   v.append(h("div",{class:"acc"},
     h("header",{class:"acc-tete"},
       h("button",{class:"serge-b",id:"revoir",type:"button","aria-label":"Revoir le mot de Serge, avec le son",onclick:()=>film(true)},h("i",{"aria-hidden":"true"},"▶")),
-      h("div",{class:"acc-titres"},h("h1",null,"MEMPHIS"),h("span",{class:"sous"},"Dîner-concert soul & rock'n'roll"),h("span",{class:"quand"},"Dim. 6 déc. · 16h – 22h · El Cenador, Casablanca")),
-      dernier?h("button",{class:"puce-bt",type:"button",onclick:()=>ouvrirBillet(dernier)},"Mon billet"):null),
+      h("div",{class:"acc-titres"},h("h1",null,"MEMPHIS"),h("span",{class:"sous"},"Dîner-concert blues, soul & rock'n'roll"),h("span",{class:"quand"},"Dim. 6 déc. · 16h – 22h · El Cenador, Casablanca")),
+      ),
     ouvert?null:h("p",{class:"alerte"},"Les réservations en ligne sont fermées pour le moment."),
     h("h2",{class:"acc-q"},"Choisissez votre table"),
     h("p",{class:"acc-aide"},"Touchez une table : le chiffre indique ses places libres. Repas et concert compris, boissons en plus."),
-    h("div",{class:"acc-legende num"},h("span",{class:"v"},"● VIP, au pied de la scène : "+p.vip),h("span",null,"○ Table : "+p.std),h("span",{class:"u"},"MAD/pers.")),
+    h("div",{class:"acc-legende num"},h("span",{class:"v"},"● VIP, au pied de la scène : "+p.vip),h("span",null,"● Table : "+p.std),h("span",{class:"u"},"MAD/pers.")),
     h("div",{class:"plan plan-acc",id:"plan-acc"}),
     h("p",{class:"zones-t"},"Sans table : entrée ",h("b",{class:"num"},p.entree+" MAD"),", "+inclus().replace(" et "," + ")),
     h("div",{class:"zones"},
       zone("z-ecran","Salle écran","sur écran, DJ et piste","entree"),
       zone("z-face","Salle d'en face",["à la carte",h("span",{id:"reste-3"})],"s3")),
     h("nav",{class:"pastilles","aria-label":"En savoir plus"},
-      h("button",{type:"button",id:"p-prog",onclick:programme},"Le programme"),
-      h("button",{type:"button",id:"p-prat",onclick:pratique},"Pratique et paiement"))));
+      h("button",{type:"button",id:"p-prog",onclick:programme},dernier?"Programme":"Le programme"),
+      h("button",{type:"button",id:"p-prat",onclick:pratique},dernier?"Pratique":"Pratique et paiement"),
+      dernier?h("button",{class:"puce-bt",id:"p-billet",type:"button",onclick:()=>ouvrirBillet(dernier)},"Mon billet"):null)));
   majAccueil(); majMesResas();
   // toute première visite : Serge accueille
   let vu=true; try{ vu=!!localStorage.getItem("memphis-film"); localStorage.setItem("memphis-film","1"); }catch(e){}
