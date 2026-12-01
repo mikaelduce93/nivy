@@ -271,6 +271,29 @@ details.msg summary{cursor:pointer;font-size:14px;color:var(--sable);min-height:
 .toast{position:fixed;left:50%;bottom:calc(var(--nav) + 14px);transform:translateX(-50%);z-index:30;background:var(--creme);color:var(--encre);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;max-width:calc(100% - 32px);text-align:center}
 /* Très petits téléphones */
 @media (max-width:350px){.billet .haut b{font-size:20px}.billet .haut span{font-size:10px;letter-spacing:.08em}.billet .total b{font-size:22px;white-space:nowrap}.bt.fort{padding:0 14px}}
+/* Corrections après la revue d'experts : promesse, consigne, contraste, tunnel de réservation */
+:root{--bord:rgba(224,191,159,.55)}
+.bt,.zone-bt,.pastilles button,.fermer-v,.champ input,.champ textarea{border-color:var(--bord)}
+.bt.fort{border-color:var(--ambre)}
+.bt.plein{background:var(--panneau-2);border-color:var(--sable);width:100%}
+.bt[disabled].fort{background:var(--panneau-2);border-color:var(--bord);color:var(--sable);justify-content:center}
+.bt-lien{align-self:center;background:none;border:0;padding:10px 8px;min-height:44px;font-size:14px;font-weight:600;color:var(--sable);text-decoration:underline;text-underline-offset:3px}
+.acc-titres .sous{font-size:clamp(11.5px,3.4vw,13.5px);font-weight:700;color:var(--ambre);white-space:nowrap}
+.acc-titres .quand{white-space:nowrap;text-transform:none;letter-spacing:0;font-size:clamp(9.5px,3.05vw,12.5px)}
+.acc-aide{flex:none;margin:0;font-size:clamp(12px,3.4vw,13.5px);line-height:1.35;color:var(--creme)}
+.acc-legende{flex-wrap:wrap;row-gap:0;white-space:normal}
+.zones-t{flex:none;margin:0;font-size:clamp(11.5px,3.3vw,13px);font-weight:600;color:var(--creme)}
+.zones-t b{font:400 1.25em/1 var(--f-titre);color:var(--ambre)}
+.zone-bt .l2{color:var(--sable)}
+.pastilles button{min-height:46px}
+.film-quoi{margin:0;text-align:center;font-weight:700;font-size:15px;line-height:1.45;color:var(--creme);text-shadow:0 1px 6px #000}
+body.tunnel .onglets{display:none}
+body.tunnel main{padding-bottom:18px}
+#d-go{position:sticky;bottom:10px;z-index:2;box-shadow:0 10px 24px rgba(0,0,0,.55)}
+.tb.appel .forme{animation:appel 1.5s ease-in-out 4}
+@keyframes appel{50%{stroke-width:7px;filter:drop-shadow(0 0 9px #f2a23a)}}
+@media (prefers-reduced-motion:reduce){.tb.appel .forme{animation:none}}
+@media (max-height:700px){.pastilles button{min-height:40px}.acc-aide{font-size:12px}.plan.plan-acc{flex-basis:236px}}
 </style>
 </head>
 <body>
@@ -280,8 +303,8 @@ details.msg summary{cursor:pointer;font-size:14px;color:var(--sable);min-height:
 </div>
 <nav class="onglets" aria-label="Navigation"><div>
   <a href="#reserver" data-o="reserver"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12"/></svg><span>Réserver</span></a>
-  <a href="#la-carte" data-o="la-carte"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v8a2 2 0 0 0 4 0V3"/><path d="M7 11v10"/><path d="M17 3c-2 2-2 7 0 9v9"/></svg><span>La carte</span></a>
-  <a href="#membre" data-o="membre"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><span>Ma carte</span></a>
+  <a href="#la-carte" data-o="la-carte"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v8a2 2 0 0 0 4 0V3"/><path d="M7 11v10"/><path d="M17 3c-2 2-2 7 0 9v9"/></svg><span>Le menu</span></a>
+  <a href="#membre" data-o="membre"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><span>Membre</span></a>
 </div></nav>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="qrcode.js"></script>
@@ -365,47 +388,50 @@ function versTable(id){
   if(prisC(T1[id]).size>=places(T1[id])){ toast(T1[id].nom+" est complète"); return; }
   dem.table=id; dem.sieges=[]; dem.offre=estVip(id)?"vip":"std"; aller("table");
 }
+let appelFait=false;
 // met à jour le plan et les compteurs en direct
 function majAccueil(){
-  const r=restesAccueil(), c=$("#reste-hero"), b=$("#reste-3"), p=$("#plan-acc");
-  if(c) c.textContent=r.tables===null?"":r.tables>0?(r.tables<=20?"plus que ":"")+pl(r.tables,"place"):"complet";
-  if(b) b.textContent=r.s3===null?"à la carte":r.s3>0?pl(r.s3,"place"):"complet";
-  if(p) p.replaceChildren(planConcert(versTable,{pris:prisC}));
+  const r=restesAccueil(), b=$("#reste-3"), p=$("#plan-acc");
+  if(b) b.textContent=r.s3===null?"":r.s3>0?" · "+pl(r.s3,"place"):" · complet";
+  if(p){ // à la première visite, une table libre bat doucement pour montrer que le plan se touche
+    const libre=t=>prisC(T1[t.id]).size<places(t), cible=appelFait?null:(S1.find(t=>estVip(t.id)&&libre(t))||S1.find(libre));
+    p.replaceChildren(planConcert(versTable,{pris:prisC,libres:true,appel:cible?cible.id:null})); if(D) appelFait=true; }
 }
-/* Volets : programme, carte de membre, pratique. Ils s'ouvrent par-dessus la salle. */
-function fermerVolet(){ const f=$("#volet"); if(f) f.remove(); }
+/* Volets et film s'ouvrent par-dessus la salle. Le bouton « retour » du téléphone les ferme au lieu de quitter la page. */
+function empile(){ try{ history.pushState({couche:1},""); }catch(e){} }
+function depile(){ try{ if(history.state&&history.state.couche) history.back(); }catch(e){} }
+window.addEventListener("popstate",()=>{ const f=$("#film"), v=$("#volet"); if(f) f.remove(); if(v) v.remove(); });
+function fermerVolet(){ const f=$("#volet"); if(f){ f.remove(); depile(); } }
 function volet(script,titre,...contenu){
-  fermerVolet();
+  const deja=$("#volet"); if(deja) deja.remove(); else empile();
   const f=h("div",{class:"voile-l",id:"volet",onclick:e=>{ if(e.target.id==="volet") fermerVolet(); }},
     h("section",{class:"volet",role:"dialog","aria-modal":"true","aria-label":titre},
       h("div",{class:"volet-tete"},h("div",{class:"l-tete"},h("span",{class:"script"},script),h("h2",null,titre)),h("button",{class:"fermer-v",type:"button","aria-label":"Fermer",onclick:fermerVolet},"×")),
       ...contenu.filter(Boolean)));
   document.body.append(f); f.querySelector(".fermer-v").focus();
 }
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ fermerVolet(); const f=$("#film"); if(f) f.remove(); } });
-/* Le film de Serge : il ouvre la page à la première visite (sans le son, que le navigateur interdit), puis se revoit avec le son. */
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if($("#film")){ $("#film").remove(); depile(); } else fermerVolet(); } });
+/* Le film de Serge : il ouvre la page à la toute première visite (sans le son, que le navigateur interdit), puis se revoit avec le son. */
 function film(avecSon){
-  const ancien=$("#film"); if(ancien) ancien.remove();
+  const ancien=$("#film"); if(ancien) ancien.remove(); else empile();
   const v=document.createElement("video"); v.className="film-v"; v.src="serge.mp4"; v.poster="serge.jpg"; v.setAttribute("playsinline",""); v.preload="auto"; v.muted=!avecSon;
-  const fin=()=>{ const f=$("#film"); if(f) f.remove(); };
-  const son=h("button",{class:"bt",type:"button",id:"film-son",hidden:!!avecSon,onclick:()=>{ v.muted=false; v.currentTime=0; v.play().catch(()=>{}); son.hidden=true; }},"Écouter Serge");
+  const fin=()=>{ const f=$("#film"); if(f){ f.remove(); depile(); } };
+  const son=h("button",{class:"bt plein",type:"button",id:"film-son",hidden:!!avecSon,onclick:()=>{ v.muted=false; v.currentTime=0; v.play().catch(()=>{}); son.hidden=true; }},"▶ Écouter Serge");
   v.addEventListener("ended",fin);
   document.body.append(h("div",{class:"film",id:"film",role:"dialog","aria-label":"Le mot de Serge"},v,
     h("div",{class:"film-bas"},h("span",{class:"script"},"Serge vous invite"),
-      h("div",{class:"film-bt"},son,h("button",{class:"bt fort",type:"button",id:"film-fin",onclick:fin},h("span",null,"Entrer dans la salle"),h("b",null,"›"))))));
+      h("p",{class:"film-quoi"},"Dîner-concert soul & rock'n'roll",h("br"),"Dimanche 6 décembre, 16 h · El Cenador, Casablanca"),
+      h("div",{class:"film-bt"},son,h("button",{class:"bt fort",type:"button",id:"film-fin",onclick:fin},h("span",null,"Choisir ma table"),h("b",null,"›"))))));
   v.play().catch(()=>{});
 }
 /* Accueil : la salle d'abord. Un seul écran, on touche l'endroit où l'on veut être. */
 function vueAccueil(v){
   const ouvert=!D||D.ouvert, p=config.prix;
-  const jours=Math.ceil((new Date("2026-12-06T00:00:00").getTime()-new Date(new Date().toDateString()).getTime())/864e5);
-  const quand=jours>1?"J-"+jours:jours===1?"Demain":jours===0?"Aujourd'hui":"";
   const heure=(hh,titre,txt)=>h("li",null,h("b",{class:"num"},hh),h("div",null,h("strong",null,titre),h("span",null,txt)));
   const wa=D&&D.whatsapp?"https://wa.me/"+String(D.whatsapp).replace(/\D/g,"")+"?text="+encodeURIComponent("Bonjour, une question sur Memphis, dimanche 6 décembre."):null;
   const dernier=codes().slice(-1)[0];
   const entree=o=>()=>{ dem.offre=o; dem.table=null; dem.sieges=[]; aller("demande"); };
-  const zone=(id,titre,sous,o)=>h("button",{class:"zone-bt",id,type:"button",disabled:!ouvert,onclick:entree(o)},
-    h("strong",null,titre),h("span",{class:"l2 num"},h("b",null,p.entree.toLocaleString("fr-FR"))," MAD · ",sous));
+  const zone=(id,titre,sous,o)=>h("button",{class:"zone-bt",id,type:"button",disabled:!ouvert,onclick:entree(o)},h("strong",null,titre),h("span",{class:"l2"},sous));
   const programme=()=>volet("le programme","De 16 heures à 22 heures",
     h("p",{class:"chapo-l"},"Sur scène, sept musiciens : une chanteuse et un chanteur soul, saxophone, piano, guitare, basse, batterie. Aux platines, le DJ. Rock'n'roll, soul, rhythm'n'blues, d'Elvis à Otis Redding."),
     h("ol",{class:"prog"},
@@ -413,32 +439,37 @@ function vueAccueil(v){
       heure("18h","La paella arrive","Le groupe monte sur scène pour son tour de chant."),
       heure("19h30","La revue soul","Une heure de tubes en direct. La piste est à vous."),
       heure("20h30","Le DJ reprend la main","Jusqu'au dernier disque, à 22 heures.")));
-  const carte=()=>volet("membre fondateur","Votre carte, dès le premier soir",
-    h("div",{class:"carte-m","aria-hidden":"true"},h("span",{class:"script"},"Les Dimanches de Serge"),h("b",null,"MEMBRE FONDATEUR"),h("span",{class:"num"},"N° 001 · MEMPHIS · 6 DÉC. 2026")),
-    h("p",{class:"chapo-l"},"Memphis est la première. Chaque invité repart avec sa carte de membre fondateur, numérotée : Platine en table VIP, Or à table, Argent en entrée. Gardez-la, elle vous suivra aux prochains Dimanches de Serge."));
-  const pratique=()=>volet("pratique","Venir à El Cenador",
-    h("ul",{class:"o-liste"},h("li",null,"Dimanche 6 décembre 2026, de 16 h à 22 h"),h("li",null,"El Cenador, phare d'El Hank, Casablanca"),h("li",null,"Parking et voiturier sur place"),h("li",null,"Les enfants sont les bienvenus"),h("li",null,"À table : "+MENU.toLowerCase()),h("li",null,"En entrée : "+consosTxt()),h("li",null,"À l'entrée : votre billet, sur votre téléphone")),
+  const pratique=()=>volet("pratique","Ce qu'il faut savoir",
+    h("ul",{class:"o-liste"},
+      h("li",null,"Dimanche 6 décembre 2026, de 16 h à 22 h, à El Cenador, phare d'El Hank, Casablanca"),
+      h("li",null,"À table ("+p.std+" ou "+p.vip+" MAD par personne) : "+MENU.toLowerCase()+", et le concert. Les boissons sont en plus."),
+      h("li",null,"En entrée ("+p.entree+" MAD) : "+consosTxt()+"."),
+      h("li",null,"Règlement après la réservation, par lien de paiement ou par virement. Les tables se règlent avant la soirée ; l'entrée peut aussi se régler sur place."),
+      h("li",null,"Annulation possible jusqu'à samedi 16 h, par WhatsApp."),
+      h("li",null,"Parking et voiturier sur place. Les enfants sont les bienvenus."),
+      h("li",null,"Organisé par Serge Production, à El Cenador.")),
     h("a",{class:"bt seul",href:"https://www.google.com/maps/search/?api=1&query=El+Cenador+El+Hank+Casablanca",target:"_blank",rel:"noopener"},"Ouvrir l'itinéraire"),
     wa?h("a",{class:"bt seul",href:wa,target:"_blank",rel:"noopener"},"Une question ? WhatsApp"):null);
   v.append(h("div",{class:"acc"},
     h("header",{class:"acc-tete"},
-      h("button",{class:"serge-b",id:"revoir",type:"button","aria-label":"Voir le mot de Serge, avec le son",onclick:()=>film(true)},h("i",{"aria-hidden":"true"},"▶")),
-      h("div",{class:"acc-titres"},h("h1",null,"MEMPHIS"),h("span",{class:"quand"},"Dim. 6 déc. · 16h – 22h · El Cenador")),
-      dernier?h("button",{class:"puce-bt",type:"button",onclick:()=>ouvrirBillet(dernier)},"Mon billet"):quand?h("span",{class:"jour-j"},quand):null),
+      h("button",{class:"serge-b",id:"revoir",type:"button","aria-label":"Revoir le mot de Serge, avec le son",onclick:()=>film(true)},h("i",{"aria-hidden":"true"},"▶")),
+      h("div",{class:"acc-titres"},h("h1",null,"MEMPHIS"),h("span",{class:"sous"},"Dîner-concert soul & rock'n'roll"),h("span",{class:"quand"},"Dim. 6 déc. · 16h – 22h · El Cenador, Casablanca")),
+      dernier?h("button",{class:"puce-bt",type:"button",onclick:()=>ouvrirBillet(dernier)},"Mon billet"):null),
     ouvert?null:h("p",{class:"alerte"},"Les réservations en ligne sont fermées pour le moment."),
-    h("h2",{class:"acc-q"},"Où serez-vous dimanche ?"),
-    h("div",{class:"acc-legende num"},h("span",{class:"v"},"● VIP "+p.vip),h("span",null,"● Table "+p.std),h("span",{class:"u"},"MAD/pers."),h("span",{class:"u",id:"reste-hero"})),
+    h("h2",{class:"acc-q"},"Choisissez votre table"),
+    h("p",{class:"acc-aide"},"Touchez une table : le chiffre indique ses places libres. Repas et concert compris, boissons en plus."),
+    h("div",{class:"acc-legende num"},h("span",{class:"v"},"● VIP, au pied de la scène : "+p.vip),h("span",null,"○ Table : "+p.std),h("span",{class:"u"},"MAD/pers.")),
     h("div",{class:"plan plan-acc",id:"plan-acc"}),
+    h("p",{class:"zones-t"},"Sans table : entrée ",h("b",{class:"num"},p.entree+" MAD"),", "+inclus().replace(" et "," + ")),
     h("div",{class:"zones"},
-      zone("z-ecran","Salle écran",h("span",null,"DJ, piste"),"entree"),
-      zone("z-face","Salle d'en face",h("span",{id:"reste-3"}),"s3")),
+      zone("z-ecran","Salle écran","sur écran, DJ et piste","entree"),
+      zone("z-face","Salle d'en face",["à la carte",h("span",{id:"reste-3"})],"s3")),
     h("nav",{class:"pastilles","aria-label":"En savoir plus"},
-      h("button",{type:"button",id:"p-prog",onclick:programme},"Programme"),
-      h("button",{type:"button",id:"p-carte",onclick:carte},"Carte membre"),
-      h("button",{type:"button",id:"p-prat",onclick:pratique},"Pratique"))));
+      h("button",{type:"button",id:"p-prog",onclick:programme},"Le programme"),
+      h("button",{type:"button",id:"p-prat",onclick:pratique},"Pratique et paiement"))));
   majAccueil(); majMesResas();
-  // première visite : Serge accueille
-  let vu=true; try{ vu=!!sessionStorage.getItem("memphis-film"); sessionStorage.setItem("memphis-film","1"); }catch(e){}
+  // toute première visite : Serge accueille
+  let vu=true; try{ vu=!!localStorage.getItem("memphis-film"); localStorage.setItem("memphis-film","1"); }catch(e){}
   if(!vu&&!matchMedia("(prefers-reduced-motion:reduce)").matches) film(false);
 }
 async function majMesResas(){
@@ -455,9 +486,9 @@ async function majMesResas(){
 
 /* ----- 2. La table ----- */
 function vueTable(v){
-  v.append(entete("reserver","étape 2 sur 3","Votre table",
+  v.append(entete("reserver","étape 1 sur 2","Votre table",
       h("div",{class:"legende num"},h("span",{class:"v"},"● VIP "+config.prix.vip),h("span",null,"● Table "+config.prix.std))),
-    invite&&invite===dem.table ? h("p",{class:"alerte",id:"amis",style:"padding:0 16px 8px;margin:0"},"Vos amis sont à la "+T1[invite].nom+". Choisissez vos places à côté d'eux.") : h("p",{class:"aide",style:"padding:0 16px 8px"},"Le groupe est en bas du plan. Les places prises s'affichent en direct."),
+    invite&&invite===dem.table ? h("p",{class:"alerte",id:"amis",style:"padding:0 16px 8px;margin:0"},"Vos amis sont à la "+T1[invite].nom+". Choisissez vos places à côté d'eux.") : h("p",{class:"aide",style:"padding:0 16px 8px"},"La scène est en bas du plan. Le chiffre indique les places libres."),
     h("div",{class:"plan",id:"plan-c"}),
     h("section",{class:"feuille",id:"feuille-table","aria-label":"Table choisie"}));
   majTable(false);
@@ -472,7 +503,7 @@ function majTable(montrer){
     if(prisC(T1[id]).size>=places(T1[id])){ toast(T1[id].nom+" est complète"); return; }
     dem.table=dem.table===id?null:id; dem.sieges=[]; if(dem.table) dem.offre=estVip(id)?"vip":"std";
     majTable(true);
-  },{sel:dem.table,pris:prisC}));
+  },{sel:dem.table,pris:prisC,libres:true}));
   const f=$("#feuille-table");
   if(!dem.table){ f.replaceChildren(h("p",null,"Touchez une table sur le plan pour voir ses places.")); return; }
   const t=T1[dem.table], occupe=prisC(t), libres=places(t)-occupe.size, vip=estVip(t.id), n=dem.sieges.length;
@@ -484,9 +515,10 @@ function majTable(montrer){
     zoomTable(t,vip?"vip":"std",i=>occupe.has(i)?"pris":dem.sieges.includes(i)?"choisi":"libre",bascule),
     h("div",{class:"rang",style:"justify-content:space-between"},
       h("span",{class:"aide"},n?"Places "+dem.sieges.map(i=>i+1).join(", "):"Touchez vos places sur la table."),
-      h("button",{class:"bt petit",type:"button",onclick:()=>{ dem.sieges=sieges(t).map((_,i)=>i).filter(i=>!occupe.has(i)).slice(0,12); dem.pers=dem.sieges.length; majTable(false); }},occupe.size?"Toutes les libres":"Toute la table")),
-    h("button",{class:"bt fort"+(n?"":" seul"),type:"button",onclick:()=>{ if(!n) dem.pers=Math.max(1,Math.min(dem.pers,libres,12)); aller("demande"); }},
-      h("span",null,n?"Continuer · "+pl(n,"place"):"Continuer sans choisir mes places"), n?h("b",{class:"num"},mad(config.prix[dem.offre]*n)):null));
+      h("button",{class:"bt petit",type:"button",onclick:()=>{ dem.sieges=sieges(t).map((_,i)=>i).filter(i=>!occupe.has(i)).slice(0,12); dem.pers=dem.sieges.length; majTable(false); }},occupe.size?"Prendre les "+Math.min(libres,12)+" places libres":"Prendre toute la table")),
+    n ? h("button",{class:"bt fort",id:"suite",type:"button",onclick:()=>aller("demande")},h("span",null,"Continuer · "+pl(n,"place")),h("b",{class:"num"},mad(config.prix[dem.offre]*n)))
+      : h("button",{class:"bt fort seul",id:"suite",type:"button",disabled:true},"Touchez vos places sur la table"),
+    n ? null : h("button",{class:"bt-lien",id:"sans-places",type:"button",onclick:()=>{ dem.pers=Math.max(1,Math.min(dem.pers,libres,12)); aller("demande"); }},"Ou laissez l'équipe vous placer à cette table"));
   if(montrer) f.scrollIntoView({block:"end",behavior:doux()});
 }
 
@@ -496,7 +528,7 @@ function vueDemande(v){
   if(table&&!dem.table){ aller("table"); return; }
   const nP=h("output",{id:"d-pers"},String(dem.pers));
   const regle=n=>{ dem.pers=Math.max(1,Math.min(12,n)); nP.textContent=String(dem.pers); majDemande(); };
-  v.append(entete(table?"table":"reserver",table?"étape 3 sur 3":"étape 2 sur 2","Votre réservation"),
+  v.append(entete(table?"table":"reserver",table?"étape 2 sur 2":"dernière étape","Votre réservation"),
     h("div",{class:"corps"},
       h("section",{class:"billet",id:"billet","aria-label":"Récapitulatif"}),
       dem.sieges.length ? null : h("div",{class:"champ"},h("span",null,dem.offre==="entree"?"Nombre d'entrées":"Nombre de personnes"),
@@ -504,30 +536,28 @@ function vueDemande(v){
       h("label",{class:"champ"},h("span",null,"Votre nom"),h("input",{id:"d-nom",type:"text",autocomplete:"name",maxlength:"80",value:dem.nom,oninput:e=>{dem.nom=e.target.value;}})),
       h("label",{class:"champ"},h("span",null,"Téléphone (pour confirmer)"),h("input",{id:"d-tel",type:"tel",autocomplete:"tel",inputmode:"tel",maxlength:"20",placeholder:"06 12 34 56 78",value:dem.tel,oninput:e=>{dem.tel=e.target.value;}})),
       h("label",{class:"champ"},h("span",null,"E-mail (facultatif, pour recevoir le billet)"),h("input",{id:"d-email",type:"email",autocomplete:"email",inputmode:"email",maxlength:"120",value:dem.email,oninput:e=>{dem.email=e.target.value;}})),
-      h("label",{class:"champ"},h("span",null,"Une précision ? (facultatif)"),h("input",{id:"d-mot",type:"text",autocomplete:"off",maxlength:"200",placeholder:"Anniversaire, allergie…",value:dem.mot,oninput:e=>{dem.mot=e.target.value;}})),
       h("p",{class:"erreur",id:"d-err",role:"alert",hidden:true}),
       h("button",{class:"bt fort seul",id:"d-go",type:"button",onclick:envoyer},"Réserver"),
       h("p",{class:"aide",id:"d-suite"}),
-      h("p",{class:"aide"},"Votre nom et votre téléphone servent uniquement à gérer votre réservation pour cette soirée.")));
+      h("p",{class:"aide"},"Annulation possible jusqu'à samedi 16 h, par WhatsApp. Organisé par Serge Production, à El Cenador. Votre nom et votre téléphone ne servent qu'à gérer cette réservation.")));
   majDemande();
 }
 function majDemande(){
   if(!$("#billet")) return;
   const l=(a,b)=>h("div",{class:"l"},h("span",null,a),h("span",null,b)), n=dem.pers, prix=prixOffre(dem.offre);
   const lignes = salle() ? [
-      l("Salle du concert", T1[dem.table].nom+" · "+(dem.offre==="vip"?"VIP":"Table")),
-      l(dem.sieges.length>1?"Places":"Place", dem.sieges.length?dem.sieges.map(i=>i+1).join(", "):"Placées par l'équipe"),
-      l("Au menu",MENU)]
-    : dem.offre==="entree" ? [l("Salle écran","Placement libre"),l("Inclus",inclus())]
-    : [l("Salle d'en face","À table, puis à la carte"),l("Inclus",inclus())];
+      l("Votre table", T1[dem.table].nom+(dem.offre==="vip"?" · VIP":"")+" · "+(dem.sieges.length?(dem.sieges.length>1?"places ":"place ")+dem.sieges.map(i=>i+1).join(", "):"placés par l'équipe")),
+      l("Compris","Tapas, plat et concert"),l("En plus","Les boissons")]
+    : dem.offre==="entree" ? [l("Salle écran","Concert sur écran, DJ, piste"),l("Compris",inclus())]
+    : [l("Salle d'en face","Assis, puis à la carte"),l("Compris",inclus())];
   $("#billet").replaceChildren(
     h("div",{class:"haut"},h("b",null,"MEMPHIS"),h("span",null,"6 DÉC. · 16H – 22H")),h("hr"),
-    ...lignes,l("Carte de membre",NIVEAU[dem.offre]+" × "+n),h("hr"),
+    ...lignes,l("Offert","Votre carte de membre fondateur"),h("hr"),
     h("div",{class:"total"},h("span",{class:"num"},pl(n,"personne")+" × "+prix),h("b",{class:"num"},mad(prix*n)+(dem.offre==="s3"?" + carte":""))));
   const cat=dem.offre==="s3"?"entree":dem.offre, enLigne=D&&D.paiement&&D.paiement[cat], bt=$("#d-go");
-  if(!envoi){ bt.disabled=!D||!D.ouvert; bt.textContent=!D||D.ouvert ? (enLigne?"Réserver et payer "+mad(prix*n):"Réserver "+pl(n,"place")) : "Réservations fermées"; }
+  if(!envoi){ bt.disabled=!D||!D.ouvert; bt.textContent=!D||D.ouvert ? (enLigne?"Réserver et payer "+mad(prix*n):"Réserver "+pl(n,"place")+" · rien à payer maintenant") : "Réservations fermées"; }
   $("#d-suite").textContent=enLigne ? "Vos places sont bloquées "+D.delai+" minutes, le temps de régler en ligne par carte. Sans paiement dans ce délai, elles sont remises en vente."
-    : "Vos places sont gardées 24 heures. L'équipe vous contacte au numéro indiqué pour le règlement, par virement ou par lien de paiement.";
+    : "Vos places sont gardées 24 heures. Vous réglez ensuite par lien de paiement ou par virement"+(salle()?".":", ou sur place.");
 }
 function erreurForm(m){ const e=$("#d-err"); if(!e) return; e.textContent=m; e.hidden=!m; if(m) e.scrollIntoView({block:"center",behavior:doux()}); }
 async function envoyer(){
@@ -596,8 +626,9 @@ function monterBillet(b){
   const racine=$("#vue"), attente=b.etat==="attente", ok=b.etat==="confirmee", enLigne=attente&&b.lien;
   const l=(a,c)=>h("div",{class:"l"},h("span",null,a),h("span",null,c));
   const wa=D&&D.whatsapp ? "https://wa.me/"+String(D.whatsapp).replace(/\D/g,"")+"?text="+encodeURIComponent("Bonjour, réservation Memphis "+b.code+" : "+(NOM_OFFRE[b.categorie]||"")+", "+pl(b.pers,"personne")+", "+mad(b.montant)+".") : null;
+  const waPaiement=D&&D.whatsapp ? "https://wa.me/"+String(D.whatsapp).replace(/\D/g,"")+"?text="+encodeURIComponent("Bonjour, je souhaite régler ma réservation Memphis "+b.code+" ("+(NOM_OFFRE[b.categorie]||"")+", "+pl(b.pers,"personne")+", "+mad(b.montant)+"). Pouvez-vous m'envoyer le lien de paiement ?") : null;
   racine.replaceChildren(
-    h("header",{class:"etape"},h("div",{class:"titres"},h("span",{class:"script"},ok?"c'est confirmé":attente?"c'est enregistré":b.etat==="expiree"?"délai dépassé":"annulée"),h("h1",null,"Votre billet"))),
+    h("header",{class:"etape"},h("div",{class:"titres"},h("span",{class:"script"},ok?"c'est confirmé":attente?"c'est enregistré":b.etat==="expiree"?"délai dépassé":"annulée"),h("h1",null,attente?"Places gardées":"Votre billet"))),
     h("div",{class:"corps"},
       h("section",{class:"billet","aria-label":"Billet"},
         h("div",{class:"haut"},h("b",null,"MEMPHIS"),h("span",null,"6 DÉC. · 16H – 22H")),
@@ -609,14 +640,15 @@ function monterBillet(b){
         ok ? qrBillet(b.code) : null,
         ok ? h("p",{class:"qr-note"},"À présenter à l'entrée, pour tout le groupe") : null),
       ok&&b.pers>1 ? h("button",{class:"bt",id:"partager",type:"button",onclick:()=>partager(b)},"Envoyer le billet à mes invités") : null,
-      (ok||attente)&&idTable(b) ? h("button",{class:"bt",id:"inviter",type:"button",onclick:()=>inviter(b)},"Inviter des amis à ma table") : null,
+      (ok||attente)&&idTable(b) ? h("button",{class:"bt"+(ok?" plein":""),id:"inviter",type:"button",onclick:()=>inviter(b)},"Inviter des amis à ma table") : null,
       (ok||attente)&&(b.categorie==="vip"||b.categorie==="std") ? blocPlats(b) : null,
       ok ? h("p",{class:"chapo"},"C'est noté. À dimanche, 16 heures, à El Cenador.") : null,
       enLigne ? [
         h("p",null,"Vos places sont bloquées jusqu'à "+heure(b.expire)+". Réglez maintenant pour les confirmer."),
         h("a",{class:"bt fort seul",id:"payer",href:b.lien,target:"_blank",rel:"noopener"},"Payer "+mad(b.montant)),
         h("p",{class:"aide"},"Sur la page de paiement, indiquez votre code "+b.code+" si un champ « référence » ou « note » le permet. Votre réservation passe à « confirmée » ici dès que l'équipe a reçu le paiement.")] : null,
-      attente&&!b.lien ? h("p",null,"Vos places sont gardées jusqu'au "+jourHeure(b.expire)+". L'équipe vous contacte au numéro indiqué pour le règlement, par virement ou par lien de paiement.") : null,
+      attente&&!b.lien ? h("p",null,"Vos places sont gardées jusqu'au "+jourHeure(b.expire)+". Pour les confirmer, il reste à régler "+mad(b.montant)+", par lien de paiement ou par virement"+(b.categorie==="entree"||b.categorie==="s3"?", ou sur place.":".")) : null,
+      attente&&!b.lien&&waPaiement ? h("a",{class:"bt fort seul",id:"demander-lien",href:waPaiement,target:"_blank",rel:"noopener"},"Recevoir mon lien de paiement sur WhatsApp") : null,
       b.etat==="expiree" ? h("p",{class:"alerte"},"Le délai est dépassé : vos places ont été remises en vente. Vous pouvez refaire une réservation.") : null,
       b.etat==="annulee" ? h("p",{class:"alerte"},"Cette réservation a été annulée. Contactez l'équipe en cas de doute.") : null,
       ok||attente ? h("p",{class:"aide"},"Gardez ce code : il vous sera demandé à l'arrivée.") : null,
@@ -658,12 +690,12 @@ function route(){
   if(lienCode){ ouvrirBillet(lienCode[1].toUpperCase()); return; }
   const inv=/^table-([a-z0-9]+)$/i.exec(v);
   if(inv&&T1[inv[1].toLowerCase()]){ const id=inv[1].toLowerCase(); dem.table=id; dem.sieges=[]; dem.offre=estVip(id)?"vip":"std"; invite=id; try{ history.replaceState(null,"","#table"); }catch(e){} v="table"; }
-  fermerVolet();
+  { const vo=$("#volet"); if(vo) vo.remove(); }
   if(v==="billet"){ if(billetCourant){ monterBillet(billetCourant); marquer("reserver"); return; } v="reserver"; }
   if(!VUES[v]) v="reserver";
   if((v==="table"||v==="demande")&&D&&!D.ouvert) v="reserver";
   if(v==="table"&&!salle()) dem.offre="std";
-  clearInterval(minuterie); vue=v;
+  clearInterval(minuterie); vue=v; document.body.classList.toggle("tunnel",v==="table"||v==="demande");
   const racine=$("#vue"); racine.replaceChildren(); VUES[v](racine); window.scrollTo(0,0);
   marquer(v==="la-carte"||v==="membre"?v:"reserver");
 }

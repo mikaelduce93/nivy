@@ -102,19 +102,21 @@ function zoomTable(t,cat,etat,surSiege){
 function dessinTable(t,cat,pris,surClic,o={}){
   const estPris = pris instanceof Set ? i=>pris.has(i) : i=>i<pris, nPris = pris instanceof Set ? pris.size : pris;
   const p=places(t), cx=t.k==="rond"?t.cx:t.x+t.w/2, cy=t.k==="rond"?t.cy:t.y+t.h/2;
-  const g=s("g",{class:"tb "+cat+(nPris>=p&&cat!=="neutre"?" pleine":"")+(o.sel?" sel":"")});
+  const g=s("g",{class:"tb "+cat+(nPris>=p&&cat!=="neutre"?" pleine":"")+(o.sel?" sel":"")+(o.appel?" appel":"")});
   g.append(t.k==="rond" ? s("circle",{class:"forme",cx:t.cx,cy:t.cy,r:t.r}) : s("rect",{class:"forme",x:t.x,y:t.y,width:t.w,height:t.h,rx:6}));
   if(t.j) for(let i=1;i<t.j;i++){ const x=t.x+t.w*i/t.j; g.append(s("line",{class:"joint",x1:x,y1:t.y+3,x2:x,y2:t.y+t.h-3})); }
   if(t.jh) for(let i=1;i<t.jh;i++){ const y=t.y+t.h*i/t.jh; g.append(s("line",{class:"joint",x1:t.x+3,y1:y,x2:t.x+t.w-3,y2:y})); }
   sieges(t).forEach(([x,y],i)=>g.append(s("circle",{class:"sg"+(estPris(i)?" pris":""),cx:x.toFixed(1),cy:y.toFixed(1),r:8})));
-  if(t.no){
+  if(o.libres){   // page client : le chiffre dans la table est le nombre de places libres
+    g.append(s("text",{class:"no",x:cx,y:cy+8,"text-anchor":"middle"},nPris>=p?"×":String(p-nPris)));
+  } else if(t.no){
     const compte=surClic&&!o.sansCompte;
     g.append(s("text",{class:"no",x:cx,y:compte?cy-1:cy+8,"text-anchor":"middle"},t.no));
     if(compte) g.append(s("text",{class:"cpt",x:cx,y:cy+17,"text-anchor":"middle"},nPris+"/"+p));
   }
   if(surClic){
     g.setAttribute("tabindex","0"); g.setAttribute("role","button");
-    g.setAttribute("aria-label",t.nom+", "+(cat==="vip"?"VIP":"normale")+", "+(o.sansCompte?pl(p,"place"):nPris+" places prises sur "+p));
+    g.setAttribute("aria-label",t.nom+", "+(cat==="vip"?"VIP":"normale")+", "+(o.libres?(nPris>=p?"complète":pl(p-nPris,"place")+" "+(p-nPris>1?"libres":"libre")+" sur "+p):o.sansCompte?pl(p,"place"):nPris+" places prises sur "+p));
     if(o.sansCompte) g.setAttribute("aria-pressed",String(!!o.sel));
     g.addEventListener("click",()=>surClic(t.id));
     g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); surClic(t.id); } });
@@ -122,7 +124,7 @@ function dessinTable(t,cat,pris,surClic,o={}){
   return g;
 }
 function planConcert(surClic,o={}){
-  const v=s("svg",{viewBox:"0 0 580 800",role:"img","aria-label":"Plan de la salle du concert"});
+  const v=s("svg",{viewBox:"0 0 580 800",role:"group","aria-label":"Plan de la salle du concert"});
   v.append(
     s("rect",{class:"mur",x:1,y:1,width:578,height:798,rx:8}),
     s("polygon",{class:"zone",points:"579,1 579,300 440,300 415,105 140,105 140,1"}),
@@ -130,12 +132,12 @@ function planConcert(surClic,o={}){
     s("rect",{class:"piste",x:150,y:540,width:280,height:135,rx:14}),
     s("text",{x:290,y:614,"text-anchor":"middle","font-size":17},"PISTE"),
     s("rect",{class:"zone",x:225,y:700,width:130,height:90,rx:6}),
-    s("text",{x:290,y:752,"text-anchor":"middle","font-size":19},"GROUPE"),
+    s("text",{x:290,y:752,"text-anchor":"middle","font-size":19},"SCÈNE"),
     s("path",{class:"mur",d:"M1 110 A70 70 0 0 1 1 250"}),
     s("text",{x:12,y:185,"font-size":13},"ENTRÉE"),
     s("text",{x:6,y:578,"font-size":10},"← ÉCRAN")
   );
-  for(const t of S1) v.append(dessinTable(t, surClic?(estVip(t.id)?"vip":"std"):"neutre", surClic&&o.pris?o.pris(t):0, surClic, {sansCompte:!o.pris,sel:o.sel===t.id}));
+  for(const t of S1) v.append(dessinTable(t, surClic?(estVip(t.id)?"vip":"std"):"neutre", surClic&&o.pris?o.pris(t):0, surClic, {sansCompte:!o.pris,sel:o.sel===t.id,libres:!!o.libres,appel:o.appel===t.id}));
   return v;
 }
 function planEcran(){
