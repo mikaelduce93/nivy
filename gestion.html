@@ -42,6 +42,9 @@ main{padding:14px 0 96px;gap:14px}
 .rc .ent strong{font-size:16px;overflow-wrap:anywhere}
 .rc .ent span{font-size:13px;color:var(--craie-2)}
 .offert{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 14px;border-radius:10px;border:1px solid var(--ok);color:var(--ok)}
+.camb{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1/1;max-height:52vh;align-self:center;width:100%}
+.cam{width:100%;height:100%;object-fit:cover;display:block}
+.viseur{position:absolute;inset:16%;border:3px solid var(--soleil);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.28)}
 .alerteP{border-color:var(--alerte,#c9521c)}
 .repli{padding:0;gap:0}
 .repli summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 14px;cursor:pointer;font:400 18px/1.1 var(--f-titre);text-transform:uppercase}
@@ -253,10 +256,11 @@ const sauverVip = (id,v) => ecrire(()=>sb.from("tables_salle").update({vip:v}).e
 
 /* ---------- Feuille basse ---------- */
 function ouvrir(contenu,type){
+  if(!(type&&type.type==="camera")) arreterCamera();
   feuille=type; const f=$("#feuille"); f.replaceChildren(...contenu.filter(Boolean)); $("#voile").hidden=false; document.body.style.overflow="hidden";
   const c=f.querySelector("[data-focus]")||f.querySelector("button,input,select"); if(c) c.focus();
 }
-function fermer(){ feuille=null; $("#voile").hidden=true; document.body.style.overflow=""; }
+function fermer(){ arreterCamera(); feuille=null; $("#voile").hidden=true; document.body.style.overflow=""; }
 $("#voile").addEventListener("click",e=>{ if(e.target.id==="voile") fermer(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&feuille) fermer(); });
 const tete = (titre,sous) => h("div",{class:"feuille-tete"}, h("div",null,h("h2",{id:"feuille-titre"},titre), sous?h("p",{class:"aide"},sous):null), h("button",{class:"fermer",type:"button","aria-label":"Fermer",onclick:fermer},"×"));
@@ -394,6 +398,45 @@ async function lireQR(fichier){
   if(window.jsQR){ const d=cx.getImageData(0,0,cv.width,cv.height), t=window.jsQR(d.data,d.width,d.height); if(t) return t.data; }
   return null;
 }
+/* Caméra en direct : on vise le QR, il est lu sans prendre de photo. Si la caméra est refusée, on retombe sur la photo. */
+let flux=null, tCam=0;
+function arreterCamera(){ clearTimeout(tCam); if(flux){ try{ flux.getTracks().forEach(t=>t.stop()); }catch(e){} flux=null; } }
+async function camera(titre,aide,surTexte,o){
+  o=o||{};
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return false;
+  let s; try{ s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280}},audio:false}); }catch(e){ return false; }
+  const v=document.createElement("video"); v.className="cam"; v.setAttribute("playsinline",""); v.muted=true; v.srcObject=s;
+  const cv=document.createElement("canvas"), cx=cv.getContext("2d",{willReadFrequently:true});
+  const det="BarcodeDetector" in window ? new BarcodeDetector({formats:["qr_code"]}) : null;
+  ouvrir([tete(titre,aide), h("div",{class:"camb"},v,h("i",{class:"viseur"})),
+    o.photo?h("button",{class:"bt petit",type:"button",onclick:()=>{ arreterCamera(); o.photo(); }},"Prendre une photo à la place"):null,
+    h("button",{class:"bt",type:"button",id:"cam-fin",onclick:()=>{ if(o.fin) o.fin(); else fermer(); }},o.continu?"Terminé":"Fermer")],{type:"camera"});
+  flux=s; try{ await v.play(); }catch(e){}
+  let dernier="", quand=0;
+  const tour=async()=>{
+    if(flux!==s) return;
+    let txt=null;
+    if(v.readyState>=2&&v.videoWidth){
+      const k=Math.min(1,960/Math.max(v.videoWidth,v.videoHeight)); cv.width=Math.round(v.videoWidth*k); cv.height=Math.round(v.videoHeight*k); cx.drawImage(v,0,0,cv.width,cv.height);
+      if(det){ try{ const t=await det.detect(cv); if(t.length) txt=t[0].rawValue; }catch(e){} }
+      if(!txt&&window.jsQR){ const d=cx.getImageData(0,0,cv.width,cv.height), t=window.jsQR(d.data,d.width,d.height,{inversionAttempts:"dontInvert"}); if(t&&t.data) txt=t.data; }
+    }
+    if(flux!==s) return;
+    if(txt&&(txt!==dernier||Date.now()-quand>3000)){ dernier=txt; quand=Date.now(); if(navigator.vibrate) navigator.vibrate(60); surTexte(txt); if(!o.continu) return; }
+    tCam=setTimeout(tour,140);
+  };
+  tour(); return true;
+}
+function lireTexte(txt){
+  const b=txt&&String(txt).match(/resa-([A-Za-z0-9]{5,8})\b/);
+  if(b){ feuilleAccueil(b[1].toUpperCase()); return; }
+  const m=txt&&String(txt).match(/carte-([POApoa]\d{3})\b/), k=m?normCode(m[1]):(txt?normCode(txt):null);
+  if(k) feuilleCarte(k); else{ if(feuille&&feuille.type==="camera") fermer(); toast("Ce QR code n'est ni un billet ni une carte de membre."); }
+}
+async function scannerDirect(){
+  const photo=()=>{ fermer(); $("#scan").click(); };
+  if(!(await camera("Scanner","Visez le QR du billet ou de la carte",lireTexte,{photo}))) $("#scan").click();
+}
 async function scanner(e){
   const fichier=e.target.files&&e.target.files[0]; e.target.value=""; if(!fichier) return;
   toast("Lecture du QR code…");
@@ -430,7 +473,12 @@ function feuilleAccueil(codeR){
     ok&&!r.paye?h("button",{class:"bt fort",type:"button",onclick:()=>paiementRecu(r)},"Paiement reçu"):null,
     ok&&r.paye&&!venu(r)?h("button",{class:"bt fort grand",id:"arrive",type:"button","data-focus":true,onclick:()=>{ majResa(r,{statut:"arrivee"}); toast(r.nom+" : arrivée pointée"); }},"Marquer arrivé"):null,
     venu(r)?h("div",{class:"offert"},h("strong",null,"Arrivée déjà pointée"),h("span",{class:"aide"},"Billet déjà présenté")):null,
-    ok&&r.paye&&mes.length<r.pers?h("label",{class:"bt"+(venu(r)?" fort":"")},"Scanner une carte à remettre ("+mes.length+"/"+r.pers+")",h("input",{id:"scan-carte",type:"file",accept:"image/*",capture:"environment",style:"display:none",onchange:attacher})):null,
+    ok&&r.paye&&mes.length<r.pers?h("button",{class:"bt"+(venu(r)?" fort":""),type:"button",id:"scan-cartes",onclick:async()=>{
+      const lu=txt=>{ const m=String(txt).match(/carte-([POApoa]\d{3})\b/), k=m?normCode(m[1]):normCode(txt); if(k) attribuer(k,R.find(x=>x.id===r.id)||r); else toast("Ce QR code n'est pas une carte de membre."); };
+      const photo=()=>{ feuilleAccueil(codeR); const i=$("#scan-carte"); if(i) i.click(); };
+      if(!(await camera("Cartes de "+(r.nom||"la réservation"),"Visez les cartes l'une après l'autre : "+r.pers+" à remettre",lu,{continu:true,photo,fin:()=>feuilleAccueil(codeR)}))){ const i=$("#scan-carte"); if(i) i.click(); }
+    }},"Scanner les cartes à remettre ("+mes.length+"/"+r.pers+")"):null,
+    ok&&r.paye&&mes.length<r.pers?h("input",{id:"scan-carte",type:"file",accept:"image/*",capture:"environment",style:"display:none",onchange:attacher}):null,
     ok&&mes.length>=r.pers?h("p",{class:"aide"},"Toutes les cartes sont remises."):null,
     mes.length?h("div",{class:"rang"},mes.map(c=>h("button",{class:"puce",type:"button",onclick:()=>feuilleCarte(c.id)},c.id))):null,
     r.plats?h("p",{class:"aide"},"Plats : "+platsTxt(r)+"."):null,
@@ -444,10 +492,11 @@ const champCarte = idc => h("form",{class:"rang",onsubmit:e=>{ e.preventDefault(
 /* ---------- Vue : service (barmans et serveurs) ---------- */
 function vueService(racine){
   racine.append(
-    h("label",{class:"bt fort scan"},
+    h("button",{class:"bt fort scan",type:"button",id:"scan-direct",onclick:scannerDirect},
       s("svg",{width:44,height:44,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},s("path",{d:"M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"})),
       h("span",null,"Scanner un billet ou une carte"),h("small",null,"Entrée : pointer l'arrivée · Bar : servir · Salle : ouvrir la note"),
-      h("input",{id:"scan",type:"file",accept:"image/*",capture:"environment",onchange:scanner})),
+      ),
+    h("input",{id:"scan",type:"file",accept:"image/*",capture:"environment",style:"display:none",onchange:scanner}),
     champCarte("no-carte-s"),
     h("p",{class:"aide num",id:"cuisine"}),
     h("section",{class:"bloc"},h("header",null,h("h2",null,"Notes en cours"),h("span",{class:"etiq num",id:"cptN"})),
