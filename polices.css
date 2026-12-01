@@ -1,0 +1,6 @@
+/* Polices servies par le site lui-même : même rendu partout, pas d'attente d'un service extérieur. */
+@font-face{font-family:"Rye";font-style:normal;font-weight:400;font-display:swap;src:url(polices/rye-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Lobster";font-style:normal;font-weight:400;font-display:swap;src:url(polices/lobster-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:500;font-display:swap;src:url(polices/montserrat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:600;font-display:swap;src:url(polices/montserrat-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Montserrat";font-style:normal;font-weight:700;font-display:swap;src:url(polices/montserrat-latin-700-normal.woff2) format("woff2")}

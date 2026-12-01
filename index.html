@@ -12,9 +12,7 @@
 <meta property="og:image" content="https://sergeproduction.com/memphis-site/affiche.jpg">
 <meta property="og:url" content="https://reservation-memphis.sergeproduction.com/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rye&family=Lobster&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="polices.css">
 <style>
 :root{
   /* Identité tirée de l'affiche « Les Dimanches de Serge » : ombres brunes, ambre de la guitare, crème du logo. Thème unique, voulu. */
@@ -99,31 +97,29 @@ h2.question{font-weight:700;font-size:18px}
 .l-bloc.fin{align-items:center;text-align:center;padding-bottom:10px}
 .l-bloc.fin .script{font-size:30px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* Accueil : la salle d'abord */
+/* Accueil : la salle d'abord. Tout tient sur un écran ; sur un très petit téléphone, la page défile plutôt que d'écraser le plan. */
 .puce-bt{flex:none;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;border-radius:99px;border:1px solid var(--ambre);background:var(--ambre);color:var(--encre)}
-.acc{display:flex;flex-direction:column;gap:8px;height:calc(100dvh - var(--nav));margin-bottom:-18px;padding:10px 16px 10px;overflow:hidden}
-.acc-tete{display:flex;align-items:center;gap:12px}
+.acc{display:flex;flex-direction:column;gap:8px;height:calc(100dvh - var(--nav));margin-bottom:-18px;padding:10px 16px;overflow-x:hidden;overflow-y:auto}
+.acc-tete{display:flex;align-items:center;gap:12px;flex:none}
 .serge-b{flex:none;width:52px;height:52px;border-radius:50%;border:2px solid var(--ambre);padding:0;background:#000 url(serge.jpg) center 28%/170% no-repeat;display:grid;place-items:end;overflow:hidden}
 .serge-b i{font-style:normal;font-size:10px;line-height:1;background:var(--ambre);color:var(--encre);border-radius:50%;width:18px;height:18px;display:grid;place-items:center;margin:0 -1px -1px 0}
-.acc-titres{flex:1;min-width:0;display:flex;flex-direction:column}
-.acc-titres h1{margin:0;font:400 30px/1 var(--f-titre);letter-spacing:.04em}
-.acc-titres .quand{font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--sable);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.acc-q{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-.acc-q h2{margin:0;font:400 21px/1.15 var(--f-titre)}
-.acc-q .puces{justify-content:flex-start;margin:0;min-height:0}
-.acc-legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:700}
+.acc-titres{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.acc-titres h1{margin:0;font:400 clamp(24px,7.6vw,30px)/1 var(--f-titre);letter-spacing:.04em}
+.acc-titres .quand{font-size:clamp(9px,2.75vw,11.5px);font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--sable);white-space:nowrap}
+.jour-j{flex:none;font:400 17px/1 var(--f-titre);color:var(--ambre);border:1px solid var(--ligne);border-radius:99px;padding:7px 11px}
+h2.acc-q{flex:none;margin:0;font:400 clamp(17px,5.5vw,22px)/1.15 var(--f-titre);white-space:nowrap}
+.acc-legende{flex:none;display:flex;flex-wrap:nowrap;gap:10px;font-size:clamp(10.5px,3.1vw,12px);font-weight:700;white-space:nowrap;overflow:hidden}
 .acc-legende .v{color:var(--ambre)}.acc-legende .u{color:var(--sable);font-weight:600}
-.plan.plan-acc{flex:1;min-height:0;width:100%;max-width:none;padding:0;display:flex;justify-content:center}
+.acc-legende #reste-hero:not(:empty)::before{content:"· "}
+.plan.plan-acc{flex:1 0 270px;min-height:0;width:100%;max-width:none;padding:0;display:flex;justify-content:center}
 .plan.plan-acc svg{height:100%;width:auto;max-width:100%}
-.zones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.zone-bt{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px;padding:8px 12px;border-radius:14px;border:1px solid var(--ligne);background:var(--panneau);text-align:left}
-.zone-bt .txt{display:flex;flex-direction:column;min-width:0}
-.zone-bt strong{font-size:14.5px;font-weight:700;line-height:1.2}
-.zone-bt .txt span{font-size:11.5px;color:var(--sable);line-height:1.25}
-.zone-bt .prix{display:flex;flex-direction:column;align-items:flex-end;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--sable)}
-.zone-bt .prix b{font:400 21px/1 var(--f-titre);color:var(--ambre)}
-.pastilles{display:flex;gap:8px;justify-content:center}
-.pastilles button{flex:1;min-height:40px;border-radius:99px;border:1px solid var(--ligne);background:none;font-size:13px;font-weight:700}
+.zones{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zone-bt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0;min-height:54px;padding:7px 12px;border-radius:14px;border:1px solid var(--ligne);background:var(--panneau);text-align:left}
+.zone-bt strong{font-size:clamp(13px,3.8vw,15px);font-weight:700;line-height:1.2;white-space:nowrap}
+.zone-bt .l2{max-width:100%;font-size:clamp(10.5px,3vw,12px);color:var(--sable);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zone-bt .l2 b{font:400 clamp(15px,4.4vw,18px)/1 var(--f-titre);color:var(--ambre)}
+.pastilles{flex:none;display:flex;gap:8px;justify-content:center}
+.pastilles button{flex:1;min-width:0;min-height:40px;padding:0 4px;border-radius:99px;border:1px solid var(--ligne);background:none;font-size:clamp(11.5px,3.4vw,13px);font-weight:700;white-space:nowrap}
 .voile-l{position:fixed;inset:0;z-index:40;background:rgba(8,3,1,.72);display:flex;align-items:flex-end;justify-content:center}
 .volet{width:100%;max-width:520px;max-height:86dvh;overflow-y:auto;background:var(--nuit);border-top:1px solid var(--ligne);border-radius:22px 22px 0 0;padding:18px 18px 26px;display:flex;flex-direction:column;gap:14px}
 .volet-tete{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -134,7 +130,17 @@ h2.question{font-weight:700;font-size:18px}
 .film-bas .script{font-size:30px;transform:rotate(-2deg)}
 .film-bt{display:flex;flex-direction:column;gap:10px;width:100%}
 .film-bt .bt{width:100%}
-@media (max-height:700px){.acc{gap:6px}.acc-q h2{font-size:18px}.zone-bt{min-height:50px}.zone-bt .txt span{display:none}.pastilles button{min-height:36px}}
+@media (max-height:700px){.acc{gap:6px;padding-top:8px}.zone-bt{min-height:48px}.pastilles button{min-height:36px}.serge-b{width:44px;height:44px}}
+/* Téléphone couché : le plan à gauche, le reste à droite */
+@media (orientation:landscape) and (max-height:540px){
+  .app{max-width:860px}
+  .acc{display:grid;grid-template-columns:minmax(0,42%) 1fr;grid-template-rows:auto auto auto 1fr auto auto;column-gap:18px;align-content:start}
+  .acc>*{grid-column:2}
+  .plan.plan-acc{grid-column:1;grid-row:1/-1;height:100%;min-height:230px}
+  .volet{max-width:640px}
+}
+/* Grand écran : la colonne s'élargit un peu, le plan respire */
+@media (min-width:900px) and (min-height:541px){.app{max-width:560px}.acc{padding:16px 24px}.volet,.film-bas{max-width:560px}.film-v{object-fit:contain}}
 
 
 
@@ -155,7 +161,7 @@ h2.question{font-weight:700;font-size:18px}
 .retour{flex:none;color:var(--creme);width:44px;height:44px;border-radius:50%;border:1px solid var(--ligne);background:transparent;display:flex;align-items:center;justify-content:center}
 .etape .titres{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .etape .script{font-size:18px}
-.etape h1,.titre-onglet{font:400 25px/1.1 var(--f-titre);text-transform:uppercase}
+.etape h1,.titre-onglet{font:400 clamp(19px,5.9vw,25px)/1.1 var(--f-titre);text-transform:uppercase}
 .legende{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:600}
 .legende .v{color:var(--ambre)}
 
@@ -263,6 +269,8 @@ details.msg summary{cursor:pointer;font-size:14px;color:var(--sable);min-height:
 #mes-resas{display:flex;flex-direction:column;gap:10px}
 #mes-resas:empty{display:none}
 .toast{position:fixed;left:50%;bottom:calc(var(--nav) + 14px);transform:translateX(-50%);z-index:30;background:var(--creme);color:var(--encre);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;max-width:calc(100% - 32px);text-align:center}
+/* Très petits téléphones */
+@media (max-width:350px){.billet .haut b{font-size:20px}.billet .haut span{font-size:10px;letter-spacing:.08em}.billet .total b{font-size:22px;white-space:nowrap}.bt.fort{padding:0 14px}}
 </style>
 </head>
 <body>
@@ -360,8 +368,8 @@ function versTable(id){
 // met à jour le plan et les compteurs en direct
 function majAccueil(){
   const r=restesAccueil(), c=$("#reste-hero"), b=$("#reste-3"), p=$("#plan-acc");
-  if(c) c.textContent=r.tables===null?"":r.tables>0?(r.tables<=20?"Plus que ":"")+pl(r.tables,"place")+" à table":"Tables complètes";
-  if(b) b.textContent=r.s3===null?"À table, puis à la carte":r.s3>0?pl(r.s3,"place")+" "+(r.s3>1?"restantes":"restante"):"Complet pour l'instant";
+  if(c) c.textContent=r.tables===null?"":r.tables>0?(r.tables<=20?"plus que ":"")+pl(r.tables,"place"):"complet";
+  if(b) b.textContent=r.s3===null?"à la carte":r.s3>0?pl(r.s3,"place"):"complet";
   if(p) p.replaceChildren(planConcert(versTable,{pris:prisC}));
 }
 /* Volets : programme, carte de membre, pratique. Ils s'ouvrent par-dessus la salle. */
@@ -391,13 +399,13 @@ function film(avecSon){
 function vueAccueil(v){
   const ouvert=!D||D.ouvert, p=config.prix;
   const jours=Math.ceil((new Date("2026-12-06T00:00:00").getTime()-new Date(new Date().toDateString()).getTime())/864e5);
-  const quand=jours>1?"Dans "+jours+" jours":jours===1?"C'est demain":jours===0?"C'est aujourd'hui":"";
+  const quand=jours>1?"J-"+jours:jours===1?"Demain":jours===0?"Aujourd'hui":"";
   const heure=(hh,titre,txt)=>h("li",null,h("b",{class:"num"},hh),h("div",null,h("strong",null,titre),h("span",null,txt)));
   const wa=D&&D.whatsapp?"https://wa.me/"+String(D.whatsapp).replace(/\D/g,"")+"?text="+encodeURIComponent("Bonjour, une question sur Memphis, dimanche 6 décembre."):null;
   const dernier=codes().slice(-1)[0];
   const entree=o=>()=>{ dem.offre=o; dem.table=null; dem.sieges=[]; aller("demande"); };
   const zone=(id,titre,sous,o)=>h("button",{class:"zone-bt",id,type:"button",disabled:!ouvert,onclick:entree(o)},
-    h("span",{class:"txt"},h("strong",null,titre),sous),h("span",{class:"prix num"},h("b",null,p.entree.toLocaleString("fr-FR")),"MAD"));
+    h("strong",null,titre),h("span",{class:"l2 num"},h("b",null,p.entree.toLocaleString("fr-FR"))," MAD · ",sous));
   const programme=()=>volet("le programme","De 16 heures à 22 heures",
     h("p",{class:"chapo-l"},"Sur scène, sept musiciens : une chanteuse et un chanteur soul, saxophone, piano, guitare, basse, batterie. Aux platines, le DJ. Rock'n'roll, soul, rhythm'n'blues, d'Elvis à Otis Redding."),
     h("ol",{class:"prog"},
@@ -416,18 +424,17 @@ function vueAccueil(v){
     h("header",{class:"acc-tete"},
       h("button",{class:"serge-b",id:"revoir",type:"button","aria-label":"Voir le mot de Serge, avec le son",onclick:()=>film(true)},h("i",{"aria-hidden":"true"},"▶")),
       h("div",{class:"acc-titres"},h("h1",null,"MEMPHIS"),h("span",{class:"quand"},"Dim. 6 déc. · 16h – 22h · El Cenador")),
-      dernier?h("button",{class:"puce-bt",type:"button",onclick:()=>ouvrirBillet(dernier)},"Mon billet"):null),
+      dernier?h("button",{class:"puce-bt",type:"button",onclick:()=>ouvrirBillet(dernier)},"Mon billet"):quand?h("span",{class:"jour-j"},quand):null),
     ouvert?null:h("p",{class:"alerte"},"Les réservations en ligne sont fermées pour le moment."),
-    h("div",{class:"acc-q"},h("h2",null,"Où voulez-vous être dimanche ?"),
-      h("div",{class:"puces"},quand?h("span",null,quand):null,h("span",{id:"reste-hero"}))),
-    h("div",{class:"acc-legende num"},h("span",{class:"v"},"● Table VIP "+p.vip),h("span",null,"● Table "+p.std),h("span",{class:"u"},"MAD / pers. · touchez une table")),
+    h("h2",{class:"acc-q"},"Où serez-vous dimanche ?"),
+    h("div",{class:"acc-legende num"},h("span",{class:"v"},"● VIP "+p.vip),h("span",null,"● Table "+p.std),h("span",{class:"u"},"MAD/pers."),h("span",{class:"u",id:"reste-hero"})),
     h("div",{class:"plan plan-acc",id:"plan-acc"}),
     h("div",{class:"zones"},
-      zone("z-ecran","Salle écran",h("span",null,"Le concert sur écran, DJ, piste"),"entree"),
+      zone("z-ecran","Salle écran",h("span",null,"DJ, piste"),"entree"),
       zone("z-face","Salle d'en face",h("span",{id:"reste-3"}),"s3")),
     h("nav",{class:"pastilles","aria-label":"En savoir plus"},
       h("button",{type:"button",id:"p-prog",onclick:programme},"Programme"),
-      h("button",{type:"button",id:"p-carte",onclick:carte},"Ma carte membre"),
+      h("button",{type:"button",id:"p-carte",onclick:carte},"Carte membre"),
       h("button",{type:"button",id:"p-prat",onclick:pratique},"Pratique"))));
   majAccueil(); majMesResas();
   // première visite : Serge accueille
