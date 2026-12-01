@@ -320,6 +320,14 @@ body.tunnel main{padding-bottom:18px}
 .zone-bt strong{white-space:nowrap;font-size:clamp(13px,3.75vw,15px)}
 .zone-bt .l2{white-space:normal;overflow:visible;line-height:1.25;font-size:clamp(10.5px,2.95vw,12px)}
 @media (max-height:700px){.zone-bt{min-height:54px;padding:6px 10px}}
+/* Plan de la salle écran, dans son volet */
+:root{--rose:var(--ambre)}
+.plan.plan-volet{width:100%;max-width:none;padding:0;display:flex;justify-content:center}
+.plan.plan-volet svg{height:min(44dvh,360px);width:auto;max-width:100%}
+.plan.plan-volet svg>text{font-size:14px;letter-spacing:.06em}
+.plan .tb.neutre{color:var(--creme);cursor:default}
+.plan .tb.neutre .forme{fill:var(--creme);stroke:var(--creme)}
+.plan .tb.neutre text.no{display:none}
 </style>
 </head>
 <body>
@@ -461,7 +469,16 @@ function vueAccueil(v){
   // Les deux salles sans table : une carte chacune, avec son dessin (l'écran, l'océan)
   const ico=d=>s("svg",{class:"z-ico",viewBox:"0 0 48 48",width:40,height:40,fill:"none",stroke:"currentColor","stroke-width":2.6,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},...d.map(x=>s("path",{d:x})));
   const ICO={ecran:["M6 9h36v24H6z","M17 41h14","M24 33v8","M20 17l9 4.5-9 4.5z"],ocean:["M4 20c4-4 7-4 10 0s7 4 10 0 7-4 10 0 7 4 10 0","M4 30c4-4 7-4 10 0s7 4 10 0 7-4 10 0 7 4 10 0","M4 40c4-4 7-4 10 0s7 4 10 0 7-4 10 0 7 4 10 0","M31 9a5 5 0 1 0 .1 0"]};
-  const zone=(id,quoi,titre,sous,o)=>h("button",{class:"zone-bt",id,type:"button",disabled:!ouvert,onclick:entree(o)},h("span",{class:"z-tete"},ico(ICO[quoi]),h("strong",null,titre)),h("span",{class:"l2"},sous));
+  // Toucher une salle sans table ouvre son volet : le plan (quand on l'a), ce qu'on y trouve, puis la réservation
+  const salleEcran=()=>volet("sans table","Salle écran",
+    h("div",{class:"plan plan-volet",id:"plan-ecran"},planEcran()),
+    h("ul",{class:"o-liste"},h("li",null,"Le concert en direct sur grand écran, le DJ et la piste de danse"),h("li",null,"Placement libre, bar dans la salle"),h("li",null,inclus().replace(/^1 /,"Une ").replace(" et 1 "," et une ")+" "+(config.consos>1?"offertes":"offerte")+", le reste à la carte"),h("li",null,"Règlement par lien de paiement, par virement ou sur place")),
+    h("button",{class:"bt fort seul",id:"go-ecran",type:"button",disabled:!ouvert,onclick:()=>{ { const vo=$("#volet"); if(vo) vo.remove(); } entree("entree")(); }},h("span",null,"Réserver mon entrée"),h("b",{class:"num"},p.entree+" MAD")));
+  const salleOcean=()=>{ const r=restesAccueil().s3;
+    volet("sans table","Salle vue océan",
+    h("ul",{class:"o-liste"},h("li",null,"Une salle à part, face à l'océan : on y est assis, à table"),h("li",null,"Le DJ et le groupe s'y entendent"),h("li",null,inclus().replace(/^1 /,"Une ").replace(" et 1 "," et une ")+" "+(config.consos>1?"offertes":"offerte")+", puis vous commandez à la carte"),h("li",null,r===null?"40 couverts":r>0?pl(r,"place")+" "+(r>1?"libres":"libre")+" sur "+(D.s3.cap||40):"Complet pour l'instant"),h("li",null,"Règlement par lien de paiement, par virement ou sur place")),
+    h("button",{class:"bt fort seul",id:"go-ocean",type:"button",disabled:!ouvert||r===0,onclick:()=>{ { const vo=$("#volet"); if(vo) vo.remove(); } entree("s3")(); }},h("span",null,"Réserver ma place"),h("b",{class:"num"},p.entree+" MAD"))); };
+  const zone=(id,quoi,titre,sous,ouvre)=>h("button",{class:"zone-bt",id,type:"button",onclick:ouvre},h("span",{class:"z-tete"},ico(ICO[quoi]),h("strong",null,titre)),h("span",{class:"l2"},sous));
   const programme=()=>volet("le programme","De 16 heures à 22 heures",
     h("p",{class:"chapo-l"},"Sur scène, sept musiciens : une chanteuse et un chanteur soul, saxophone, piano, guitare, basse, batterie. Aux platines, le DJ. Blues, soul, rock'n'roll et rhythm'n'blues, d'Elvis à Otis Redding."),
     h("ol",{class:"prog"},
@@ -492,8 +509,8 @@ function vueAccueil(v){
     h("div",{class:"plan plan-acc",id:"plan-acc"}),
     h("p",{class:"zones-t"},"Sans table : entrée ",h("b",{class:"num"},p.entree+" MAD"),", "+inclus().replace(" et "," + ")),
     h("div",{class:"zones"},
-      zone("z-ecran","ecran","Salle écran","Concert sur grand écran, DJ, piste","entree"),
-      zone("z-face","ocean","Salle vue océan",["Face à l'océan, à la carte",h("span",{id:"reste-3"})],"s3")),
+      zone("z-ecran","ecran","Salle écran","Concert sur grand écran, DJ, piste",salleEcran),
+      zone("z-face","ocean","Salle vue océan",["Face à l'océan, à la carte",h("span",{id:"reste-3"})],salleOcean)),
     h("nav",{class:"pastilles","aria-label":"En savoir plus"},
       h("button",{type:"button",id:"p-prog",onclick:programme},dernier?"Programme":"Le programme"),
       h("button",{type:"button",id:"p-prat",onclick:pratique},dernier?"Pratique":"Pratique et paiement"),
