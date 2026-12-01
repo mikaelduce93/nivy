@@ -207,7 +207,9 @@ const ERREURS = {
 };
 const prixOffre = k => config.prix[k==="s3"?"entree":k];
 const salle = () => dem.offre==="vip"||dem.offre==="std";
-const consosTxt = () => pl(config.consos,"consommation")+" "+(config.consos>1?"offertes":"offerte");
+// L'entrée donne droit à 2 consommations : une boisson et une tapas (précision de Mike, 1er déc.)
+const inclus = () => config.consos===2 ? "1 boisson et 1 tapas" : pl(config.consos,"consommation");
+const consosTxt = () => inclus()+" "+(config.consos>1?"offertes":"offerte");
 const doux = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
 /* ---------- Lecture des disponibilités ---------- */
@@ -342,8 +344,8 @@ function majDemande(){
       l("Salle du concert", T1[dem.table].nom+" · "+(dem.offre==="vip"?"VIP":"Table")),
       l(dem.sieges.length>1?"Places":"Place", dem.sieges.length?dem.sieges.map(i=>i+1).join(", "):"Placées par l'équipe"),
       l("Au menu",MENU)]
-    : dem.offre==="entree" ? [l("Salle écran","Placement libre"),l("Inclus",pl(config.consos,"consommation"))]
-    : [l("Salle d'en face","À table, puis à la carte"),l("Inclus",pl(config.consos,"consommation"))];
+    : dem.offre==="entree" ? [l("Salle écran","Placement libre"),l("Inclus",inclus())]
+    : [l("Salle d'en face","À table, puis à la carte"),l("Inclus",inclus())];
   $("#billet").replaceChildren(
     h("div",{class:"haut"},h("b",null,"MEMPHIS"),h("span",null,"6 DÉC. · 16H – 22H")),h("hr"),
     ...lignes,l("Carte de membre",NIVEAU[dem.offre]+" × "+n),h("hr"),
@@ -422,7 +424,7 @@ function vueMembre(v){
   v.append(h("div",{class:"corps"},h("span",{class:"script",style:"font-size:22px"},"membre fondateur"),h("h1",{class:"titre-onglet"},"Votre carte"),
     h("p",{class:"aide"},"Cette première soirée est celle des membres fondateurs. Chaque invité reçoit sa carte numérotée à l'arrivée ; elle ouvrira des avantages pour les dimanches suivants."),
     niv("#e6e4df","Platine","Table VIP"),niv("#f2a23a","Or","Table en salle du concert"),
-    niv("#9fb0c8","Argent","Entrée salle écran ou salle d'en face : vos "+consosTxt()+" se prennent avec la carte."),
+    niv("#9fb0c8","Argent","Entrée salle écran ou salle d'en face : votre boisson et votre tapas offertes se prennent avec la carte."),
     h("a",{class:"bt fort seul",href:"#reserver"},"Réserver ma place")));
 }
 
