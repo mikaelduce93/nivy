@@ -122,6 +122,10 @@ svg text{font-family:var(--f-texte);font-weight:700;fill:var(--sable);letter-spa
 .pas output{min-width:58px;text-align:center;font:400 22px var(--f-titre)}
 
 /* Billet récapitulatif */
+.qr{align-self:center;width:190px;height:190px;background:#fff;padding:18px;border-radius:12px;box-sizing:border-box}.qr svg{display:block;width:100%;height:100%}
+.qr-note{margin:0;text-align:center;font-size:13px;opacity:.75}
+.plats{display:flex;flex-direction:column;gap:10px}.plat{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:600}
+.pasp{display:flex;align-items:center;gap:14px}.pasp button{width:44px;height:44px;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;font-size:22px;line-height:1}.pasp output{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
 .billet{background:var(--creme);color:var(--encre);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .billet .haut{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .billet .haut b{font:400 25px var(--f-titre)}
@@ -180,6 +184,7 @@ details.msg summary{cursor:pointer;font-size:14px;color:var(--sable);min-height:
   <a href="#membre" data-o="membre"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><span>Ma carte</span></a>
 </div></nav>
 <div class="toast" id="toast" role="status" hidden></div>
+<script src="qrcode.js"></script>
 <script src="supabase.js"></script>
 <script src="commun.js"></script>
 <script>
@@ -380,7 +385,35 @@ async function envoyer(){
   charger().catch(()=>{});
 }
 
-/* ----- Billet : code, paiement, suivi ----- */
+/* ----- Billet : code, QR, plats, paiement, suivi ----- */
+// QR du billet : l'équipe le scanne à l'entrée (il ouvre la réservation dans la gestion)
+function qrBillet(code){
+  if(!window.qrcode) return null;
+  try{ const q=window.qrcode(0,"M"); q.addData(new URL("gestion.html",location.href).href.split("#")[0]+"#resa-"+code); q.make();
+    const d=h("div",{class:"qr",role:"img","aria-label":"QR code du billet "+code}); d.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true}); return d; }catch(e){ return null; }
+}
+function partager(b){
+  const url=location.href.split("#")[0]+"#billet-"+b.code, txt="Mon billet Memphis, dimanche 6 décembre à El Cenador";
+  if(navigator.share) navigator.share({title:"Memphis",text:txt,url}).catch(()=>{});
+  else if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>toast("Lien du billet copié")).catch(()=>toast(url));
+  else toast(url);
+}
+// Choix du plat, pour la cuisine : paella ou suprême de poulet, une assiette par personne
+function blocPlats(b){
+  let n=b.plats&&Number.isInteger(b.plats.paella)?Math.min(b.pers,Math.max(0,b.plats.paella)):b.pers;
+  const nb=h("output",null,String(n)), autre=h("span",{class:"num"}), etat=h("p",{class:"aide"},b.plats?"Choix enregistré. Vous pouvez encore le modifier.":"Dites-nous votre choix pour la cuisine.");
+  const dessine=()=>{ nb.textContent=String(n); autre.textContent=String(b.pers-n); };
+  const bouge=d=>{ n=Math.min(b.pers,Math.max(0,n+d)); dessine(); };
+  const bt=h("button",{class:"bt",id:"plats-ok",type:"button",onclick:async()=>{ bt.disabled=true;
+    try{ const r=await sb.rpc("choisir_plats",{p_code:b.code,p_paella:n,p_poulet:b.pers-n}); if(r.error) throw r.error; b.plats={paella:n,poulet:b.pers-n}; etat.textContent="Choix enregistré. Vous pouvez encore le modifier."; toast("Plats enregistrés"); }
+    catch(e){ toast("Le choix n'a pas pu être enregistré. Réessayez."); }
+    bt.disabled=false; }},"Enregistrer mon choix");
+  dessine();
+  return h("section",{class:"plats","aria-label":"Choix du plat"},h("h2",{class:"question"},b.pers>1?"Vos plats":"Votre plat"),
+    h("div",{class:"plat"},h("span",null,"Paella"),h("div",{class:"pasp"},h("button",{type:"button","aria-label":"Une paella de moins",onclick:()=>bouge(-1)},"−"),nb,h("button",{type:"button","aria-label":"Une paella de plus",onclick:()=>bouge(1)},"+"))),
+    h("div",{class:"plat"},h("span",null,"Suprême de poulet"),autre),
+    etat,bt);
+}
 function monterBillet(b){
   billetCourant=b; clearInterval(minuterie);
   if(location.hash!=="#billet"){ location.hash="#billet"; return; }   // la route rappelle monterBillet
@@ -397,7 +430,11 @@ function monterBillet(b){
         l("Formule",NOM_OFFRE[b.categorie]||""),
         b.table?l("Table",b.table+(b.sieges&&b.sieges.length?" · "+(b.sieges.length>1?"places ":"place ")+b.sieges.map(i=>i+1).join(", "):"")):null,
         l("Personnes",String(b.pers)),h("hr"),
-        h("div",{class:"total"},h("span",null,ok&&b.paye?"Réglé":"À régler"),h("b",{class:"num"},mad(b.montant)+(b.categorie==="s3"?" + carte":"")))),
+        h("div",{class:"total"},h("span",null,ok&&b.paye?"Réglé":"À régler"),h("b",{class:"num"},mad(b.montant)+(b.categorie==="s3"?" + carte":""))),
+        ok ? qrBillet(b.code) : null,
+        ok ? h("p",{class:"qr-note"},"À présenter à l'entrée, pour tout le groupe") : null),
+      ok&&b.pers>1 ? h("button",{class:"bt",id:"partager",type:"button",onclick:()=>partager(b)},"Envoyer le billet à mes invités") : null,
+      (ok||attente)&&(b.categorie==="vip"||b.categorie==="std") ? blocPlats(b) : null,
       ok ? h("p",{class:"chapo"},"C'est noté. À dimanche, 16 heures, à El Cenador.") : null,
       enLigne ? [
         h("p",null,"Vos places sont bloquées jusqu'à "+heure(b.expire)+". Réglez maintenant pour les confirmer."),

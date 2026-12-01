@@ -159,7 +159,7 @@ function lireResa(d){
     sieges:Array.isArray(d.sieges)?[...new Set(d.sieges.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<20))].sort((a,b)=>a-b):[],
     note:String(d.note||""),noteReglee:!!d.note_reglee,consos:Math.max(0,Math.floor(Number(d.consos))||0),code:String(d.code||""),
     expire:d.expire_le||null,montant:Math.max(0,Number(d.montant)||0),origine:String(d.origine||"resa"),cree:d.cree_le||null,
-    email:String(d.email||""),payeLe:d.paye_le||null,payePar:String(d.paye_par||""),payeMoyen:String(d.paye_moyen||""),confirmeLe:d.confirme_le||null,relanceLe:d.relance_le||null};
+    plats:d.plats&&typeof d.plats==="object"?{paella:Math.max(0,Number(d.plats.paella)||0),poulet:Math.max(0,Number(d.plats.poulet)||0)}:null,email:String(d.email||""),payeLe:d.paye_le||null,payePar:String(d.paye_par||""),payeMoyen:String(d.paye_moyen||""),confirmeLe:d.confirme_le||null,relanceLe:d.relance_le||null};
 }
 // paiements annoncés par le prestataire que le système n'a pas pu valider seul
 let PA=[];
@@ -186,7 +186,7 @@ async function charger(){
     G=g.data;
     config={vip:Object.fromEntries(S1.map(x=>[x.id,!!(t.data.find(y=>y.id===x.id)||{}).vip])),prix:{vip:G.prix_vip,std:G.prix_std,entree:G.prix_entree},objectif2:G.objectif2,cap2:G.cap2,cap3:G.cap3,consos:G.consos};
     R=r.data.map(lireResa);
-    C=c.data.filter(d=>normCode(d.id)===d.id).map(x=>({id:x.id,resa:String(x.resa||""),nom:String(x.nom||""),consos:Math.max(0,Math.floor(Number(x.consos))||0),boisson:!!x.boisson,tapas:!!x.tapas}));
+    C=c.data.filter(d=>normCode(d.id)===d.id).map(x=>({id:x.id,resa:String(x.resa||""),nom:String(x.nom||""),consos:Math.max(0,Math.floor(Number(x.consos))||0),boisson:!!x.boisson,tapas:!!x.tapas,tel:String(x.tel||"")}));
     L=l.data.map(x=>({id:x.id,resa:String(x.resa||""),nom:String(x.nom||"Article"),prix:Math.max(0,Number(x.prix)||0),q:Math.max(1,Math.floor(Number(x.q))||1)}));
     E=e.error?[]:e.data;
     PA=pa.error?[]:pa.data;
@@ -277,6 +277,7 @@ function ligneResa(r,compact){
   if(r.statut==="attente"&&r.relanceLe) el.append(h("div",{class:"resa-info"},h("span",null,"Relancé le "+jourHeure(r.relanceLe))));
   if(r.zone==="s1"&&r.sieges.length) el.append(h("div",{class:"resa-info"},h("span",{class:"num"},(r.sieges.length>1?"Places ":"Place ")+r.sieges.map(i=>i+1).join(", "))));
   if(r.note) el.append(h("div",{class:"resa-info"},h("span",null,"Note : "+r.note)));
+  if(r.plats) el.append(h("div",{class:"resa-info"},h("span",null,"Plats : "+platsTxt(r))));
   const mes=cartesDe(r.id);
   if(mes.length) el.append(h("div",{class:"resa-info"},h("span",null,"Cartes "+mes.length+"/"+r.pers+" :"),mes.map(c=>h("button",{class:"puce",type:"button",onclick:()=>feuilleCarte(c.id)},c.id))));
   const act=h("div",{class:"rang"});
@@ -318,7 +319,7 @@ function feuilleCarte(code){
       const cand=R.filter(x=>actif(x)&&x.statut!=="attente"&&cartesDe(x.id).length<x.pers&&(!f.q||sansAccent(x.nom).includes(f.q)||x.code.toLowerCase().includes(f.q)))
         .sort((a,b)=>(nivDe(b)===code[0])-(nivDe(a)===code[0])||a.nom.localeCompare(b.nom,"fr")).slice(0,8);
       liste.replaceChildren(...(cand.length?cand.map(x=>{ const bon=nivDe(x)===code[0];
-        return h("button",{class:"carte "+CATS[catDe(x)][0]+"c",type:"button",onclick:()=>ecrire(()=>sb.from("cartes").upsert({id:code,resa:x.id,nom:f.nom.trim(),consos:0,remise:new Date().toISOString()})).then(()=>toast("Carte "+code+" attribuée")).catch(()=>{})},
+        return h("button",{class:"carte "+CATS[catDe(x)][0]+"c",type:"button",onclick:()=>ecrire(()=>sb.from("cartes").upsert({id:code,resa:x.id,nom:f.nom.trim(),tel:x.tel||"",consos:0,boisson:false,tapas:false,remise:new Date().toISOString()})).then(()=>toast("Carte "+code+" attribuée")).catch(()=>{})},
           h("div",{class:"ligne"},h("strong",null,x.nom),h("span",{class:"badge niv-"+nivDe(x)},NIV[nivDe(x)][0])),
           h("div",{class:"ligne num"},h("span",null,(x.zone==="s1"?T1[x.table].nom:ZONES[x.zone])+" · "+x.code),h("span",null,cartesDe(x.id).length+"/"+x.pers+" cartes")),
           bon?null:h("div",{class:"ligne"},h("span",{class:"alerte"},"Cette réservation correspond à une carte "+NIV[nivDe(x)][0]))); })
@@ -397,8 +398,44 @@ async function scanner(e){
   const fichier=e.target.files&&e.target.files[0]; e.target.value=""; if(!fichier) return;
   toast("Lecture du QR code…");
   let txt=null; try{ txt=await lireQR(fichier); }catch(err){}
+  const b=txt&&String(txt).match(/resa-([A-Za-z0-9]{5,8})\b/);
+  if(b){ feuilleAccueil(b[1].toUpperCase()); return; }
   const m=txt&&String(txt).match(/carte-([POApoa]\d{3})\b/), k=m?normCode(m[1]):(txt?normCode(txt):null);
-  if(k) feuilleCarte(k); else toast(txt?"Ce QR code n'est pas une carte de membre.":"QR code illisible : reprenez la photo de plus près, ou tapez le numéro.");
+  if(k) feuilleCarte(k); else toast(txt?"Ce QR code n'est ni un billet ni une carte de membre.":"QR code illisible : reprenez la photo de plus près, ou tapez le numéro.");
+}
+const platsTxt = r => r.plats ? r.plats.paella+" paella, "+r.plats.poulet+" suprême de poulet" : "";
+// Remet une carte de membre à une réservation. La carte garde son titulaire (téléphone) pour les soirées suivantes.
+function attribuer(k,r){
+  const c=C.find(x=>x.id===k), autre=c&&c.resa&&c.resa!==r.id?R.find(x=>x.id===c.resa&&actif(x)):null;
+  if(c&&c.resa===r.id){ toast("Carte "+k+" déjà remise à cette réservation"); return; }
+  if(autre){ toast("Carte "+k+" déjà attribuée à "+(autre.nom||"une autre réservation")+" : libérez-la d'abord."); return; }
+  if(cartesDe(r.id).length>=r.pers){ toast("Toutes les cartes de cette réservation sont déjà remises."); return; }
+  const bon=nivDe(r)===k[0];
+  ecrire(()=>sb.from("cartes").upsert({id:k,resa:r.id,nom:c?c.nom:"",tel:(c&&c.tel)||r.tel||"",consos:0,boisson:false,tapas:false,remise:new Date().toISOString()}))
+    .then(()=>toast(bon?"Carte "+k+" remise":"Carte "+k+" remise. Attention : cette réservation correspond à une carte "+NIV[nivDe(r)][0])).catch(()=>{});
+}
+// Accueil : le billet scanné à l'entrée. Un geste pour pointer l'arrivée, puis on scanne les cartes à remettre.
+function feuilleAccueil(codeR){
+  const r=R.find(x=>x.code===codeR);
+  if(!r){ toast("Billet inconnu : "+codeR); return; }
+  const mes=cartesDe(r.id), exp=expiree(r), niv=nivDe(r), ok=actif(r);
+  const attacher=async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return; toast("Lecture du QR code…");
+    let txt=null; try{ txt=await lireQR(f); }catch(x){}
+    const m=txt&&String(txt).match(/carte-([POApoa]\d{3})\b/), k=m?normCode(m[1]):(txt?normCode(txt):null);
+    if(k) attribuer(k,r); else toast(txt?"Ce QR code n'est pas une carte de membre.":"QR code illisible : reprenez la photo de plus près."); };
+  ouvrir([tete(r.nom||"Sans nom","Billet "+r.code+" · "+(r.zone==="s1"?(T1[r.table]?T1[r.table].nom:"Table ?")+(r.sieges.length?" · places "+r.sieges.map(i=>i+1).join(", "):""):ZONES[r.zone])),
+    h("div",{class:"rang"},h("span",{class:"badge niv-"+niv},NIV[niv][0]),h("span",{class:"pastille "+(exp?"expiree":r.statut)},exp?"Expirée":STATUTS[r.statut]),h("strong",{class:"num"},pl(r.pers,"personne"))),
+    !ok?h("p",{class:"alerte"},r.statut==="annulee"?"Réservation annulée : appelez un responsable avant de laisser entrer.":"Délai de paiement dépassé, places remises en vente : appelez un responsable."):null,
+    ok&&!r.paye?h("p",{class:"alerte"},"Non payé : "+mad(prixDe(r))+" à encaisser avant d'entrer."):null,
+    ok&&!r.paye?h("button",{class:"bt fort",type:"button",onclick:()=>paiementRecu(r)},"Paiement reçu"):null,
+    ok&&r.paye&&!venu(r)?h("button",{class:"bt fort grand",id:"arrive",type:"button","data-focus":true,onclick:()=>{ majResa(r,{statut:"arrivee"}); toast(r.nom+" : arrivée pointée"); }},"Marquer arrivé"):null,
+    venu(r)?h("div",{class:"offert"},h("strong",null,"Arrivée déjà pointée"),h("span",{class:"aide"},"Billet déjà présenté")):null,
+    ok&&r.paye&&mes.length<r.pers?h("label",{class:"bt"+(venu(r)?" fort":"")},"Scanner une carte à remettre ("+mes.length+"/"+r.pers+")",h("input",{id:"scan-carte",type:"file",accept:"image/*",capture:"environment",style:"display:none",onchange:attacher})):null,
+    ok&&mes.length>=r.pers?h("p",{class:"aide"},"Toutes les cartes sont remises."):null,
+    mes.length?h("div",{class:"rang"},mes.map(c=>h("button",{class:"puce",type:"button",onclick:()=>feuilleCarte(c.id)},c.id))):null,
+    r.plats?h("p",{class:"aide"},"Plats : "+platsTxt(r)+"."):null,
+    r.note?h("p",{class:"aide"},"Note : "+r.note):null,
+    h("button",{class:"bt petit",type:"button",onclick:()=>formResa({resa:r})},"Modifier la réservation")],{type:"accueil",code:codeR});
 }
 const champCarte = idc => h("form",{class:"rang",onsubmit:e=>{ e.preventDefault(); const k=normCode($("#"+idc).value); if(k){ $("#"+idc).value=""; feuilleCarte(k); } else toast("Numéro de carte inconnu : P, O ou A suivi de 3 chiffres"); }},
   h("label",{class:"champ",style:"flex:1;min-width:150px"},h("span",null,"N° de carte (ex. A017)"),h("input",{id:idc,type:"text",autocomplete:"off",autocapitalize:"characters"})),
@@ -409,9 +446,10 @@ function vueService(racine){
   racine.append(
     h("label",{class:"bt fort scan"},
       s("svg",{width:44,height:44,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},s("path",{d:"M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"})),
-      h("span",null,"Scanner une carte"),h("small",null,"Bar : servir un verre · Salle : ouvrir la note"),
+      h("span",null,"Scanner un billet ou une carte"),h("small",null,"Entrée : pointer l'arrivée · Bar : servir · Salle : ouvrir la note"),
       h("input",{id:"scan",type:"file",accept:"image/*",capture:"environment",onchange:scanner})),
     champCarte("no-carte-s"),
+    h("p",{class:"aide num",id:"cuisine"}),
     h("section",{class:"bloc"},h("header",null,h("h2",null,"Notes en cours"),h("span",{class:"etiq num",id:"cptN"})),
       h("input",{id:"qn",class:"cherche",type:"search",autocomplete:"off","aria-label":"Ouvrir la note d'une réservation",placeholder:"Ouvrir la note d'une réservation",oninput:majService}),
       h("div",{class:"lignes",id:"notes"})));
@@ -421,6 +459,8 @@ function majService(){
   const ouvertes=R.filter(r=>actif(r)&&r.statut!=="attente"&&(q ? sansAccent(r.nom).includes(q) : (totalNote(r.id)>0&&!r.noteReglee))).sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).slice(0,30);
   const tot=R.reduce((n,r)=>n+(r.noteReglee?0:totalNote(r.id)),0);
   $("#cptN").textContent=mad(tot)+" à encaisser";
+  const cu={pa:0,po:0,sans:0}; for(const r of R){ if(!actif(r)||r.zone!=="s1") continue; if(r.plats){ cu.pa+=r.plats.paella; cu.po+=r.plats.poulet; } else cu.sans+=r.pers; }
+  $("#cuisine").textContent="Cuisine : "+cu.pa+" paella · "+cu.po+" suprême de poulet"+(cu.sans?" · "+pl(cu.sans,"couvert")+" sans choix":"");
   $("#notes").replaceChildren(...(ouvertes.length?ouvertes.map(r=>h("button",{class:"carte "+CATS[catDe(r)][0]+"c",type:"button",onclick:()=>feuilleNote(r.id)},
     h("div",{class:"ligne"},h("strong",null,r.nom),h("span",{class:"num"},mad(totalNote(r.id))+(r.noteReglee?" · réglée":""))),
     h("div",{class:"ligne num"},h("span",null,r.zone==="s1"?T1[r.table].nom:ZONES[r.zone]),h("span",null,pl(r.pers,"personne"))))):[h("p",{class:"vide"},q?"Aucune réservation à ce nom.":"Aucune note ouverte.")]));
@@ -634,6 +674,7 @@ function maj(){
   else if(!$("#vue").contains(document.activeElement)||document.activeElement.tagName==="BUTTON") monter();
   if(feuille&&feuille.type==="note") feuille.rendre();
   if(feuille&&feuille.type==="table") feuilleTable(feuille.id);
+  if(feuille&&feuille.type==="accueil") feuilleAccueil(feuille.code);
   if(feuille&&feuille.type==="carte"){
     const c=C.find(x=>x.id===feuille.id), att=!!(c&&R.some(r=>r.id===c.resa));
     if(att||feuille.att) feuilleCarte(feuille.id); else feuille.rendre();
@@ -661,10 +702,12 @@ function route(){
   if(!equipe||!G) return;
   let v=location.hash.slice(1);
   const k=/^carte-/i.test(v) ? normCode(v.slice(6)) : null;   // lien du QR code d'une carte
-  if(!VUES.includes(v)) v=k?"registre":"plan";
+  const billet=/^resa-[A-Za-z0-9]{5,8}$/i.test(v) ? v.slice(5).toUpperCase() : null;   // lien du QR code d'un billet
+  if(!VUES.includes(v)) v=billet?"service":k?"registre":"plan";
   if(feuille) fermer();
   vue=v; pret=true; monter();
   if(k) feuilleCarte(k);
+  if(billet) feuilleAccueil(billet);
 }
 window.addEventListener("hashchange",route);
 
