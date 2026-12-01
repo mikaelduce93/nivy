@@ -4,7 +4,7 @@ const BASE_URL = "https://ydkytwhtxqmmaobcssqp.supabase.co";
 const BASE_CLE = "sb_publishable_Z3L11oXD5vIk2_qTdiqJ7w_a9Sg8a06";
 
 /* ---------- Données fixes de la soirée ---------- */
-const DEF = { vip:{chef:true,r1:true,r2:true}, prix:{vip:490,std:390,entree:240}, objectif2:100, cap2:40, cap3:40, consos:2 };
+const DEF = { vip:{chef:true,r1:true,r2:true}, prix:{vip:490,std:390,entree:250}, objectif2:100, cap2:40, cap3:40, consos:2 };
 // Croquis d'origine en paysage ; tour() le redresse en portrait pour le téléphone.
 function tour(t,H){
   if(t.k==="rond") return {...t,cx:H-t.cy,cy:t.cx};

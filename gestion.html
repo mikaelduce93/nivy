@@ -41,6 +41,7 @@ main{padding:14px 0 96px;gap:14px}
 .rc .ent{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:4px 0;border:0;background:none;text-align:left}
 .rc .ent strong{font-size:16px;overflow-wrap:anywhere}
 .rc .ent span{font-size:13px;color:var(--craie-2)}
+.offert{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 14px;border-radius:10px;border:1px solid var(--ok);color:var(--ok)}
 .repli{padding:0;gap:0}
 .repli summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 14px;cursor:pointer;font:400 18px/1.1 var(--f-titre);text-transform:uppercase}
 .repli summary::after{content:"+";font:400 22px var(--f-texte);color:var(--soleil)}
@@ -171,7 +172,7 @@ async function charger(){
     G=g.data;
     config={vip:Object.fromEntries(S1.map(x=>[x.id,!!(t.data.find(y=>y.id===x.id)||{}).vip])),prix:{vip:G.prix_vip,std:G.prix_std,entree:G.prix_entree},objectif2:G.objectif2,cap2:G.cap2,cap3:G.cap3,consos:G.consos};
     R=r.data.map(lireResa);
-    C=c.data.filter(d=>normCode(d.id)===d.id).map(x=>({id:x.id,resa:String(x.resa||""),nom:String(x.nom||""),consos:Math.max(0,Math.floor(Number(x.consos))||0)}));
+    C=c.data.filter(d=>normCode(d.id)===d.id).map(x=>({id:x.id,resa:String(x.resa||""),nom:String(x.nom||""),consos:Math.max(0,Math.floor(Number(x.consos))||0),boisson:!!x.boisson,tapas:!!x.tapas}));
     L=l.data.map(x=>({id:x.id,resa:String(x.resa||""),nom:String(x.nom||"Article"),prix:Math.max(0,Number(x.prix)||0),q:Math.max(1,Math.floor(Number(x.q))||1)}));
     E=e.error?[]:e.data;
     $("#etat").hidden=true;
@@ -274,7 +275,13 @@ function feuilleCarte(code){
       h("span",{class:"etiq"},"Touchez la réservation pour attribuer la carte"),liste],{type:"carte",id:code,att:false,rendre});
     return;
   }
-  const max=config.consos, n=Math.min(c.consos,max), aConsos=code[0]==="A";
+  const max=config.consos, n=Math.min(c.consos,max), aConsos=code[0]==="A", duo=aConsos&&max===2;
+  // Entrée : une boisson et une tapas offertes, suivies séparément
+  const poserOffert=(champ,val)=>{ const b=champ==="boisson"?val:c.boisson, t=champ==="tapas"?val:c.tapas;
+    return ecrire(()=>sb.from("cartes").update({boisson:b,tapas:t,consos:(b?1:0)+(t?1:0)}).eq("id",code)).then(()=>toast(val?(champ==="boisson"?"Boisson servie":"Tapas servie"):"Annulé")).catch(()=>{}); };
+  const offert=(champ,nom)=> c[champ]
+    ? h("div",{class:"offert"},h("strong",null,nom+" servie"),h("button",{class:"bt petit",type:"button",onclick:()=>poserOffert(champ,false)},"Annuler"))
+    : h("button",{class:"bt fort grand",id:"servir-"+champ,type:"button",onclick:()=>poserOffert(champ,true)},"Servir la "+nom.toLowerCase());
   const servir=d=>ecrire(()=>sb.from("cartes").update({consos:Math.max(0,Math.min(max,n+d))}).eq("id",code)).then(()=>{ if(d>0) toast("Consommation servie : "+(n+d)+"/"+max); }).catch(()=>{});
   const retirer=h("button",{class:"bt danger petit",type:"button",onclick:()=>{
     if(retirer.dataset.sur) ecrire(()=>sb.from("cartes").delete().eq("id",code)).then(()=>toast("Carte "+code+" libérée")).catch(()=>{});
@@ -284,13 +291,15 @@ function feuilleCarte(code){
     h("div",{class:"rang"},badge,h("span",{class:"pastille "+r.statut},STATUTS[r.statut])),
     h("div",{class:"carte "+CATS[catDe(r)][0]+"c"},h("div",{class:"ligne"},h("strong",null,c.nom||r.nom)),h("div",{class:"ligne num"},h("span",null,"Réservation "+r.nom),h("span",null,r.zone==="s1"?T1[r.table].nom:ZONES[r.zone]))),
     nivDe(r)!==code[0]?h("p",{class:"alerte"},"Attention : cette réservation correspond à une carte "+NIV[nivDe(r)][0]+"."):null,
-    aConsos ? h("div",{class:"conso-carte"},h("b",{class:"num"},n+" / "+max),h("span",null,n>=max?"Toutes les consommations offertes ont été servies.":pl(max-n,"consommation")+" "+(max-n>1?"offertes restantes":"offerte restante")))
+    duo ? offert("boisson","Boisson") : null,
+    duo ? offert("tapas","Tapas") : null,
+    duo ? null : aConsos ? h("div",{class:"conso-carte"},h("b",{class:"num"},n+" / "+max),h("span",null,n>=max?"Toutes les consommations offertes ont été servies.":pl(max-n,"consommation")+" "+(max-n>1?"offertes restantes":"offerte restante")))
             : h("p",{class:"aide"},"Les boissons de cette formule sont servies à table : pas de consommations à compter sur cette carte."),
-    aConsos ? h("button",{class:"bt fort",id:"servir",type:"button","data-focus":true,disabled:n>=max,onclick:()=>servir(1)},"Servir une consommation") : null,
+    aConsos&&!duo ? h("button",{class:"bt fort",id:"servir",type:"button","data-focus":true,disabled:n>=max,onclick:()=>servir(1)},"Servir une consommation") : null,
     h("button",{class:"bt",type:"button",onclick:()=>feuilleNote(r.id)},totalNote(r.id)?"Ouvrir la note · "+mad(totalNote(r.id)):"Ouvrir une note à la carte"),
     h("div",{class:"rang"},
       actif(r)&&!venu(r)?h("button",{class:"bt petit",type:"button",onclick:()=>majResa(r,{statut:"arrivee"})},"Marquer la réservation arrivée"):null,
-      aConsos&&n>0?h("button",{class:"bt petit",type:"button",onclick:()=>servir(-1)},"Annuler une consommation"):null,
+      aConsos&&!duo&&n>0?h("button",{class:"bt petit",type:"button",onclick:()=>servir(-1)},"Annuler une consommation"):null,
       retirer)],{type:"carte",id:code,att:true});
 }
 
@@ -453,7 +462,7 @@ function majPlan(){
         h("div",{class:"ligne num"},h("span",null,b.pres+" dans la salle maintenant"),h("span",{class:plein?"alerte":""},plein?"salle pleine ("+config.cap2+")":"confort "+config.cap2))),
       h("button",{class:"bt fort grand",id:"porte",type:"button",onclick:()=>formResa({zone:"s2",porte:true})},"Entrée sur place"),
       h("button",{class:"bt",type:"button",onclick:()=>formResa({zone:"s2"})},"Réserver des entrées"),
-      h("p",{class:"aide"},"Entrée avec "+pl(config.consos,"consommation")+", placement libre, pas de plafond. Marquez les sorties dans le registre."));
+      h("p",{class:"aide"},"Entrée avec une boisson et une tapas offertes, placement libre, pas de plafond. Marquez les sorties dans le registre."));
   } else {
     const l3=Math.max(0,config.cap3-b.o3);
     z.replaceChildren(
