@@ -190,7 +190,7 @@ let D = null;            // disponibilités lues dans la base (prix, places pris
 let signature = "";      // pour redessiner l'accueil si un prix ou l'ouverture des ventes change
 let vue = "reserver";    // reserver, table, demande, billet, la-carte, membre
 let billetCourant = null, minuterie = 0, envoi = false;
-const dem = {offre:"std",pers:2,nom:"",tel:"",mot:"",table:null,sieges:[]};
+const dem = {offre:"std",pers:2,nom:"",tel:"",email:"",mot:"",table:null,sieges:[]};
 const MENU = "Tapas, puis paella ou suprême de poulet";
 const NOM_OFFRE = {vip:"Table VIP",std:"Table",entree:"Entrée salle écran",s3:"Entrée + table à la carte"};
 const NIVEAU = {vip:"Platine",std:"Or",entree:"Argent",s3:"Argent"};
@@ -200,6 +200,7 @@ const ERREURS = {
   places_invalides:"Le choix des places ne correspond pas au nombre de personnes.",
   nom_invalide:"Indiquez le nom de la réservation.",
   tel_invalide:"Indiquez un numéro de téléphone valide, par exemple 06 12 34 56 78.",
+  email_invalide:"Vérifiez votre adresse e-mail, ou laissez ce champ vide.",
   nombre_invalide:"Jusqu'à 12 personnes par réservation. Pour un groupe plus grand, faites deux réservations.",
   trop_de_demandes:"Vous avez déjà plusieurs réservations en attente de paiement avec ce numéro. Réglez-les ou attendez qu'elles expirent.",
   ventes_fermees:"Les réservations en ligne sont fermées pour le moment.",
@@ -330,6 +331,7 @@ function vueDemande(v){
         h("div",{class:"pas"},h("button",{type:"button","aria-label":"Une personne de moins",onclick:()=>regle(dem.pers-1)},"−"),nP,h("button",{type:"button","aria-label":"Une personne de plus",onclick:()=>regle(dem.pers+1)},"+"))),
       h("label",{class:"champ"},h("span",null,"Votre nom"),h("input",{id:"d-nom",type:"text",autocomplete:"name",maxlength:"80",value:dem.nom,oninput:e=>{dem.nom=e.target.value;}})),
       h("label",{class:"champ"},h("span",null,"Téléphone (pour confirmer)"),h("input",{id:"d-tel",type:"tel",autocomplete:"tel",inputmode:"tel",maxlength:"20",placeholder:"06 12 34 56 78",value:dem.tel,oninput:e=>{dem.tel=e.target.value;}})),
+      h("label",{class:"champ"},h("span",null,"E-mail (facultatif, pour recevoir le billet)"),h("input",{id:"d-email",type:"email",autocomplete:"email",inputmode:"email",maxlength:"120",value:dem.email,oninput:e=>{dem.email=e.target.value;}})),
       h("label",{class:"champ"},h("span",null,"Une précision ? (facultatif)"),h("input",{id:"d-mot",type:"text",autocomplete:"off",maxlength:"200",placeholder:"Anniversaire, allergie…",value:dem.mot,oninput:e=>{dem.mot=e.target.value;}})),
       h("p",{class:"erreur",id:"d-err",role:"alert",hidden:true}),
       h("button",{class:"bt fort seul",id:"d-go",type:"button",onclick:envoyer},"Réserver"),
@@ -362,9 +364,11 @@ async function envoyer(){
   if(salle()){ const libres=places(T1[dem.table])-prisC(T1[dem.table]).size; if(dem.pers>libres){ erreurForm("Il reste "+pl(libres,"place")+" à cette table. Réduisez le nombre de personnes ou choisissez une autre table."); return; } }
   if(nom.length<2){ erreurForm(ERREURS.nom_invalide); $("#d-nom").focus(); return; }
   if(!/^\+?[0-9]{8,15}$/.test(tel)){ erreurForm(ERREURS.tel_invalide); $("#d-tel").focus(); return; }
+  const email=dem.email.trim();
+  if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ erreurForm(ERREURS.email_invalide); $("#d-email").focus(); return; }
   envoi=true; const bt=$("#d-go"); bt.disabled=true; bt.textContent="Enregistrement…";
   let rep=null, err=null;
-  try{ const r=await sb.rpc("reserver",{p_offre:salle()?"table":dem.offre,p_table:salle()?dem.table:null,p_sieges:salle()&&dem.sieges.length===dem.pers?dem.sieges:[],p_pers:dem.pers,p_nom:nom,p_tel:tel,p_note:dem.mot.trim()}); rep=r.data; err=r.error; }
+  try{ const r=await sb.rpc("reserver",{p_offre:salle()?"table":dem.offre,p_table:salle()?dem.table:null,p_sieges:salle()&&dem.sieges.length===dem.pers?dem.sieges:[],p_pers:dem.pers,p_nom:nom,p_tel:tel,p_note:dem.mot.trim(),p_email:email}); rep=r.data; err=r.error; }
   catch(e){ err=e; }
   envoi=false;
   if(err||!rep){

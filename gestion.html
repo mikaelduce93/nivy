@@ -159,7 +159,7 @@ function lireResa(d){
     sieges:Array.isArray(d.sieges)?[...new Set(d.sieges.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<20))].sort((a,b)=>a-b):[],
     note:String(d.note||""),noteReglee:!!d.note_reglee,consos:Math.max(0,Math.floor(Number(d.consos))||0),code:String(d.code||""),
     expire:d.expire_le||null,montant:Math.max(0,Number(d.montant)||0),origine:String(d.origine||"resa"),cree:d.cree_le||null,
-    payeLe:d.paye_le||null,payePar:String(d.paye_par||""),payeMoyen:String(d.paye_moyen||""),confirmeLe:d.confirme_le||null,relanceLe:d.relance_le||null};
+    email:String(d.email||""),payeLe:d.paye_le||null,payePar:String(d.paye_par||""),payeMoyen:String(d.paye_moyen||""),confirmeLe:d.confirme_le||null,relanceLe:d.relance_le||null};
 }
 // paiements annoncés par le prestataire que le système n'a pas pu valider seul
 let PA=[];
@@ -226,23 +226,27 @@ function btWa(r,genre,fort){
   const tel=telWa(r.tel), conf=genre==="confirmation";
   if(!tel) return h("span",{class:"aide"},"Pas de numéro WhatsApp valable pour ce client.");
   return h("a",{class:"bt petit"+(fort?" fort":""),href:"https://wa.me/"+tel+"?text="+encodeURIComponent(conf?texteConfirmation(r):texteRelance(r)),target:"_blank",rel:"noopener",
-    onclick:()=>{ majResa(r,conf?{confirme_le:new Date().toISOString()}:{relance_le:new Date().toISOString()}); if(feuille==="paiement") fermer(); }},
+    onclick:()=>{ majResa(r,conf?{confirme_le:new Date().toISOString()}:{relance_le:new Date().toISOString()}); if(feuille&&feuille.type==="paiement") fermer(); }},
     conf?(r.confirmeLe?"Renvoyer la confirmation":"Envoyer la confirmation WhatsApp"):(r.relanceLe?"Relancer encore":"Relancer sur WhatsApp"));
 }
 const aPrevenir = r => actif(r)&&r.paye&&!r.confirmeLe&&!venu(r)&&!!telWa(r.tel);
 function paiementRecu(r){
-  const valider=m=>ecrire(()=>sb.rpc("confirmer_paiement",{p_id:r.id,p_moyen:m})).then(x=>{
+  const valider=m=>ecrire(()=>sb.rpc("confirmer_paiement",{p_id:r.id,p_moyen:m})).then(async x=>{
     const revoir=x&&x.data&&x.data.places_a_revoir;
+    // le serveur envoie ce qu'il peut tout seul (WhatsApp si la ligne est branchée, e-mail si le client en a donné un)
+    let auto={}; try{ const e=await sb.functions.invoke("messages",{body:{id:r.id,genre:"confirmation"}}); auto=e.data||{}; }catch(e){}
+    if(auto.whatsapp&&!revoir){ fermer(); toast("Paiement noté. Billet envoyé par WhatsApp"+(auto.email?" et par e-mail":"")+"."); recharger(); return; }
     ouvrir([tete("Paiement noté",r.nom+" · "+r.code+" · "+MOYENS[m]),
+      auto.email?h("p",{class:"aide"},"Le billet est parti par e-mail à "+r.email+"."):null,
       revoir?h("p",{class:"alerte"},"Les places précises étaient reprises : replacez ce client avant de lui écrire."):null,
       h("p",null,"Prévenez le client : le message contient son billet."),
       btWa(r,"confirmation",true),
-      h("button",{class:"bt petit",type:"button",onclick:fermer},"Plus tard")],"paiement");
+      h("button",{class:"bt petit",type:"button",onclick:fermer},"Plus tard")],{type:"paiement"});
   }).catch(()=>{});
   ouvrir([tete("Paiement reçu ?",r.nom+" · "+r.code),
     h("p",null,h("strong",{class:"num"},mad(prixDe(r)))," à retrouver sur le compte avant de valider. Référence attendue : ",h("strong",{class:"num"},r.code),"."),
     ...Object.entries(MOYENS).map(([k,v])=>h("button",{class:"bt fort",type:"button",id:"moyen-"+k,onclick:()=>valider(k)},"Oui, reçu "+(k==="especes"?"en espèces":"par "+v.toLowerCase()))),
-    h("button",{class:"bt petit",type:"button",onclick:fermer},"Pas encore")],"paiement");
+    h("button",{class:"bt petit",type:"button",onclick:fermer},"Pas encore")],{type:"paiement"});
 }
 const sauverReglage = champs => ecrire(()=>sb.from("reglages").update(champs).eq("id",1));
 const sauverVip = (id,v) => ecrire(()=>sb.from("tables_salle").update({vip:v}).eq("id",id));
@@ -265,6 +269,7 @@ function ligneResa(r,compact){
   if(!compact) info.append(h("span",null, r.zone==="s1" ? (T1[r.table]?T1[r.table].nom:"Table ?")+" · "+CATS[cat][1] : ZONES[r.zone]));
   info.append(h("span",null,r.paye?"Payé":"Non payé"), h("span",{class:"num"},mad(prixDe(r))));
   if(r.tel) info.append(h("a",{class:"num",href:"tel:"+r.tel,style:"color:inherit"},r.tel));
+  if(r.email) info.append(h("span",null,r.email));
   if(r.origine==="web") info.append(h("span",null,"en ligne"));
   el.append(info);
   if(r.statut==="attente"&&r.expire) el.append(h("div",{class:"resa-info"},h("span",{class:exp?"":"alerte"},exp?"Délai de paiement dépassé depuis "+jourHeure(r.expire)+" : places remises en vente":"Places bloquées jusqu'à "+jourHeure(r.expire))));
@@ -436,7 +441,7 @@ function feuilleTable(id){
 
 function formResa(o){
   const r=o.resa||null, zone=r?r.zone:o.zone;
-  const f={nom:r?r.nom||"":"", tel:r?r.tel||"":"", pers:r?r.pers:(o.porte?1:2), statut:r?r.statut:(o.porte?"arrivee":"option"), paye:r?!!r.paye:!!o.porte, note:r?r.note||"":"", table:r?r.table:(o.table||null), sieges:r&&r.zone==="s1"?[...r.sieges]:[]};
+  const f={nom:r?r.nom||"":"", tel:r?r.tel||"":"", pers:r?r.pers:(o.porte?1:2), statut:r?r.statut:(o.porte?"arrivee":"option"), paye:r?!!r.paye:!!o.porte, note:r?r.note||"":"", email:r?r.email||"":"", table:r?r.table:(o.table||null), sieges:r&&r.zone==="s1"?[...r.sieges]:[]};
   // Places encore libres ; la salle écran n'a pas de plafond (les gens passent).
   const libre=()=> zone==="s1" ? places(T1[f.table])-occ(f.table)+(r&&actif(r)&&r.table===f.table?r.pers:0)
     : zone==="s3" ? config.cap3-zoneSomme("s3")+(r&&actif(r)?r.pers:0) : Infinity;
@@ -462,7 +467,7 @@ function formResa(o){
     const nom=f.nom.trim()||(o.porte?"Sur place":"");
     if(!nom){ err.textContent="Indiquez le nom de la réservation."; err.hidden=false; return; }
     if(f.statut!=="annulee"){ const l=libre(); if(f.pers>l){ const ou=zone==="s1"?"à cette table":"dans la salle d'en face"; err.textContent= l>0 ? "Il reste "+pl(l,"place")+" "+ou+"." : (zone==="s1"?"Cette table est complète.":"La salle d'en face est complète."); err.hidden=false; return; } }
-    const d={zone,nom,tel:f.tel.trim(),pers:f.pers,statut:f.statut,paye:f.paye,note:f.note.trim()};
+    const d={zone,nom,tel:f.tel.trim(),email:f.email.trim().toLowerCase(),pers:f.pers,statut:f.statut,paye:f.paye,note:f.note.trim()};
     if(f.statut!=="attente") d.expire_le=null;
     if(zone==="s1"){ d.table_id=f.table; d.sieges=f.sieges.length===f.pers?f.sieges:[]; }
     const op = r ? ()=>sb.from("reservations").update(d).eq("id",r.id) : ()=>sb.from("reservations").insert({...d,consos:0,code:code6(),origine:o.porte?"porte":"resa"});
@@ -475,10 +480,12 @@ function formResa(o){
       h("label",{class:"champ"},h("span",null,"Téléphone (facultatif)"),h("input",{id:"f-tel",type:"tel",autocomplete:"off",value:f.tel,oninput:e=>{f.tel=e.target.value;}}))),
     zone==="s1" ? h("div",{class:"rang"},h("button",{class:"bt petit",id:"toute",type:"button",onclick:()=>{ f.sieges=[]; regle(Math.max(1,libre())); rendreZoom(); }},"Toute la table")) : null,
     selT?h("label",{class:"champ"},h("span",null,"Table"),selT):null,
-    zone==="s1"?h("div",{class:"champ"},h("span",null,"Places précises (facultatif)"),zoomC):null,
     h("div",{class:"duo"}, h("label",{class:"champ"},h("span",null,"Statut"),selS),
       h("label",{class:"coche"},h("input",{id:"f-paye",type:"checkbox",checked:f.paye,onchange:e=>{f.paye=e.target.checked;}}), zone!=="s1"?"Entrée payée":"Payé")),
-    h("label",{class:"champ"},h("span",null,"Note"),h("input",{id:"f-note",type:"text",autocomplete:"off",value:f.note,oninput:e=>{f.note=e.target.value;}})),
+    h("details",{class:"bloc repli",id:"f-plus",open:!!(f.sieges.length||f.note||f.email)},h("summary",null,zone==="s1"?"Places, e-mail, note":"E-mail, note"),h("div",{class:"repli-corps"},
+      zone==="s1"?h("div",{class:"champ"},h("span",null,"Places précises (facultatif)"),zoomC):null,
+      h("label",{class:"champ"},h("span",null,"E-mail (facultatif)"),h("input",{id:"f-email",type:"email",autocomplete:"off",value:f.email,oninput:e=>{f.email=e.target.value;}})),
+      h("label",{class:"champ"},h("span",null,"Note"),h("input",{id:"f-note",type:"text",autocomplete:"off",value:f.note,oninput:e=>{f.note=e.target.value;}})))),
     err,
     h("div",{class:"rang"}, h("button",{class:"bt fort",type:"submit"},r?"Enregistrer":"Ajouter"), h("button",{class:"bt",type:"button",onclick:retour},"Retour"), r?suppr:null)
   );
@@ -589,7 +596,8 @@ function vueReglages(racine){
     h("section",{class:"bloc"},h("header",null,h("h2",null,"Lien pour les clients")),
       h("p",{class:"aide"},"C'est l'adresse à mettre sous la vidéo et dans vos messages. Les clients n'y voient ni le registre ni les noms."),
       h("div",{class:"rang"},h("a",{class:"bt",href:LIEN_CLIENT,target:"_blank",rel:"noopener"},"Ouvrir la page client"),h("button",{class:"bt fort",type:"button",onclick:()=>copier(LIEN_CLIENT,"Lien client copié")},"Copier le lien client")),
-      h("button",{class:"bascule",type:"button",role:"switch","aria-checked":String(!!G.ventes_ouvertes),onclick:()=>{ sauverReglage({ventes_ouvertes:!G.ventes_ouvertes}).then(()=>toast(G.ventes_ouvertes?"Réservations en ligne ouvertes":"Réservations en ligne fermées")).catch(()=>{}); }},h("span",null,h("strong",null,"Réservations en ligne ouvertes"),h("br"),h("span",{class:"aide"},"Fermez-les pour arrêter les ventes depuis la page client.")),h("i"))),
+      h("button",{class:"bascule",type:"button",role:"switch","aria-checked":String(!!G.ventes_ouvertes),onclick:()=>{ sauverReglage({ventes_ouvertes:!G.ventes_ouvertes}).then(()=>toast(G.ventes_ouvertes?"Réservations en ligne ouvertes":"Réservations en ligne fermées")).catch(()=>{}); }},h("span",null,h("strong",null,"Réservations en ligne ouvertes"),h("br"),h("span",{class:"aide"},"Fermez-les pour arrêter les ventes depuis la page client.")),h("i")),
+      h("button",{class:"bascule",id:"auto",type:"button",role:"switch","aria-checked":String(!!G.auto_messages),onclick:()=>{ sauverReglage({auto_messages:!G.auto_messages}).then(()=>toast(G.auto_messages?"Messages automatiques allumés":"Messages automatiques éteints")).catch(()=>{}); }},h("span",null,h("strong",null,"Relances et rappels automatiques"),h("br"),h("span",{class:"aide"},"Relance avant la fin du délai de paiement, rappel la veille. Ne part que si la ligne WhatsApp ou l'e-mail sont branchés.")),h("i"))),
     h("section",{class:"bloc"},h("header",null,h("h2",null,"Paiement en ligne")),
       h("p",{class:"aide"},"Collez ici vos liens de paiement. Tant qu'un lien est vide, le client de cette formule voit « l'équipe vous contacte » et ses places sont gardées 24 heures. Avec un lien, il est envoyé vers le paiement et ses places sont bloquées le délai ci-dessous. Le paiement n'est pas confirmé automatiquement : quand il arrive sur votre compte, touchez « Paiement reçu » dans le registre (filtre « À encaisser »)."),
       lien("l-vip","Lien de paiement · table VIP","lien_vip"),lien("l-std","Lien de paiement · table normale","lien_std"),lien("l-ent","Lien de paiement · entrée (écran et en face)","lien_entree"),
