@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Les Dimanches de Serge : Memphis, dimanche 6 décembre 2026 à El Cenador, Casablanca. Choisissez votre table et réservez.">
 <meta name="theme-color" content="#170804">
-<title>Memphis · Réserver</title>
+<title>Memphis · Les Dimanches de Serge · 6 décembre à El Cenador</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Memphis · Les Dimanches de Serge">
+<meta property="og:description" content="Dimanche 6 décembre, 16h – 22h, à El Cenador (phare d'El Hank). Un groupe, un DJ, la paella à table. Choisissez votre place.">
+<meta property="og:image" content="https://sergeproduction.com/memphis-site/affiche.jpg">
+<meta property="og:url" content="https://reservation-memphis.sergeproduction.com/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Lobster&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
@@ -45,6 +51,55 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:calc(var(--nav) + 
 .affiche h1{font:400 clamp(44px,14vw,56px)/1.05 var(--f-titre);letter-spacing:.04em}
 .affiche .quand{font-weight:600;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
 h2.question{font-weight:700;font-size:18px}
+/* Page d'accueil : l'affiche, la promesse, le programme, les formules */
+.affiche.grande{height:auto;min-height:min(86vh,640px);padding:0 16px 18px;gap:4px}
+.affiche.grande::after{height:74%}
+.affiche.grande .script{font-size:23px;transform:rotate(-2deg);margin-bottom:2px}
+.affiche.grande .bt{margin-top:14px;max-width:420px}
+.puces{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;min-height:28px}
+.puces span:not(:empty){font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:99px;border:1px solid var(--ligne);background:rgba(23,8,4,.72);color:var(--sable)}
+.l-bloc{padding:34px 16px 0;display:flex;flex-direction:column;gap:14px}
+.l-tete{display:flex;flex-direction:column;gap:4px}
+.l-tete .script{font-size:21px}
+.l-tete h2{margin:0;font:400 25px/1.15 var(--f-titre);text-transform:uppercase;letter-spacing:.02em}
+.chapo-l{margin:0;font-size:16px;line-height:1.6;color:var(--creme)}
+.prog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.prog li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--ligne)}
+.prog li:last-child{border-bottom:1px solid var(--ligne)}
+.prog b{font:400 24px/1.1 var(--f-titre);color:var(--ambre)}
+.prog div{display:flex;flex-direction:column;gap:2px}
+.prog strong{font-weight:700;font-size:16.5px}
+.prog span{font-size:14px;color:var(--sable)}
+.direct:empty{display:none}
+.direct{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ambre)}
+.offre{display:flex;flex-direction:column;gap:12px;padding:18px 16px;border-radius:18px;border:1px solid var(--ligne);background:var(--panneau)}
+.offre.vip{border-color:var(--ambre);background:linear-gradient(160deg,var(--panneau-2),var(--panneau))}
+.o-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.o-sur{display:block;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--sable)}
+.offre h3{margin:2px 0 0;font:400 24px/1.1 var(--f-titre);text-transform:uppercase}
+.o-prix{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
+.o-prix b{font:400 34px/1 var(--f-titre);color:var(--ambre)}
+.o-prix small{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sable)}
+.o-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:14.5px}
+.o-liste li{padding-left:20px;position:relative}
+.o-liste li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--ambre)}
+.bt.seul{width:100%}
+.duo-bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.carte-m{align-self:center;width:min(100%,330px);aspect-ratio:1.586;border-radius:16px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#f6c56a,#f2a23a 45%,#c9521c);color:var(--encre);box-shadow:0 18px 40px rgba(0,0,0,.5);transform:rotate(-2deg)}
+.carte-m .script{color:var(--encre);font-size:22px}
+.carte-m b{font:400 22px/1.1 var(--f-titre);letter-spacing:.04em}
+.carte-m .num{font-size:11px;font-weight:700;letter-spacing:.14em}
+.faq{border-top:1px solid var(--ligne)}
+.faq:last-of-type{border-bottom:1px solid var(--ligne)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:54px;font-weight:700}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;color:var(--ambre);font-weight:500}
+.faq[open] summary::after{content:"–"}
+.faq p{margin:0 0 14px;font-size:14.5px;line-height:1.55;color:var(--sable)}
+.l-bloc.fin{align-items:center;text-align:center;padding-bottom:10px}
+.l-bloc.fin .script{font-size:30px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
 
 /* Choix de salle */
 .choix{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--ligne);background:var(--panneau);text-align:left}
@@ -236,9 +291,9 @@ function prisC(t){
 async function rafraichir(){
   try{ await charger(); }catch(e){ return false; }
   $("#etat").hidden=true;
-  const sig=JSON.stringify([D.prix,D.consos,config.vip,D.ouvert,D.s3]);
+  const sig=JSON.stringify([D.prix,D.consos,config.vip,D.ouvert]);
   const change=sig!==signature; signature=sig;
-  if(vue==="table") majTable(false); else if(vue==="demande") majDemande(); else if(vue==="reserver"&&change) route();
+  if(vue==="table") majTable(false); else if(vue==="demande") majDemande(); else if(vue==="reserver"){ if(change&&window.scrollY<40) route(); else majAccueil(); }
   return true;
 }
 
@@ -254,25 +309,76 @@ const entete = (retour,sur,titre,droite) => h("header",{class:"etape"},
 const aller = v => { if(location.hash==="#"+v) route(); else location.hash="#"+v; };
 
 /* ----- 1. Accueil ----- */
+function restesAccueil(){
+  let tables=null; if(D&&D.tables){ tables=0; for(const t of S1){ const e=D.tables[t.id]||{}; tables+=Math.max(0,places(t)-(Number(e.n)||0)); } }
+  const s3=D&&D.s3?Math.max(0,(D.s3.cap||0)-(D.s3.n||0)):null;
+  return {tables,s3};
+}
+// met à jour les compteurs en direct sans redessiner la page (on ne perd pas sa lecture)
+function majAccueil(){
+  const r=restesAccueil(), a=$("#reste-tables"), b=$("#reste-3"), c=$("#reste-hero");
+  const txtT=r.tables===null?"":r.tables>0?(r.tables<=20?"Plus que ":"")+pl(r.tables,"place")+" à table":"Tables complètes";
+  if(a) a.textContent=txtT; if(c) c.textContent=txtT;
+  if(b) b.textContent=r.s3===null?"":r.s3>0?"Salle d'en face : "+pl(r.s3,"place")+" "+(r.s3>1?"restantes":"restante"):"Salle d'en face complète pour l'instant";
+}
 function vueAccueil(v){
-  const ouvert=!D||D.ouvert;
-  const choix=(fort,titre,desc,pre,prix,suite)=>h("button",{class:"choix"+(fort?" fort":""),type:"button",disabled:!ouvert,onclick:suite},
-    h("span",{class:"txt"},h("strong",null,titre),h("span",null,desc)),
-    h("span",{class:"prix num"},pre||"",h("b",null,prix.toLocaleString("fr-FR")),"MAD / pers."));
-  const reste3=D&&D.s3?Math.max(0,(D.s3.cap||0)-(D.s3.n||0)):null;
+  const ouvert=!D||D.ouvert, p=config.prix;
+  const jours=Math.ceil((new Date("2026-12-06T00:00:00").getTime()-new Date(new Date().toDateString()).getTime())/864e5);
+  const quand=jours>1?"Dans "+jours+" jours":jours===1?"C'est demain":jours===0?"C'est aujourd'hui":"";
+  const versTable=()=>{ if(!salle()) dem.offre="std"; aller("table"); };
+  const versEntree=o=>()=>{ dem.offre=o; dem.table=null; dem.sieges=[]; aller("demande"); };
+  const tete=(script,titre)=>h("div",{class:"l-tete"},h("span",{class:"script"},script),h("h2",null,titre));
+  const prix=(pre,n)=>h("span",{class:"o-prix num"},pre?h("small",null,pre):null,h("b",null,n.toLocaleString("fr-FR")),h("small",null,"MAD / pers."));
+  const liste=(...x)=>h("ul",{class:"o-liste"},x.map(t=>h("li",null,t)));
+  const heure=(hh,titre,txt)=>h("li",null,h("b",{class:"num"},hh),h("div",null,h("strong",null,titre),h("span",null,txt)));
+  const qr=(q,r)=>h("details",{class:"faq"},h("summary",null,q),h("p",null,r));
+  const wa=D&&D.whatsapp?"https://wa.me/"+String(D.whatsapp).replace(/\D/g,"")+"?text="+encodeURIComponent("Bonjour, une question sur Memphis, dimanche 6 décembre."):null;
   v.append(
-    h("header",{class:"affiche"},
+    h("header",{class:"affiche grande"},
       h("img",{src:"affiche.jpg",alt:"Les Dimanches de Serge, by Serge Production. Une guitare électrique dans une lumière ambrée."}),
-      h("span",{class:"script"},"ce dimanche"),h("h1",null,"MEMPHIS"),h("span",{class:"quand"},"6 décembre · 16h – 22h · El Cenador")),
-    h("div",{class:"corps"},
-      h("div",{id:"mes-resas"}),
-      ouvert?null:h("p",{class:"alerte"},"Les réservations en ligne sont fermées pour le moment."),
-      h("h2",{class:"question"},"Où passez-vous l'après-midi ?"),
-      choix(true,"Salle du concert","Le groupe en direct. "+MENU+".","Dès",Math.min(config.prix.std,config.prix.vip),()=>{ if(!salle()) dem.offre="std"; aller("table"); }),
-      choix(false,"Salle écran","Le concert sur écran, DJ et piste. "+consosTxt()+".","",config.prix.entree,()=>{ dem.offre="entree"; dem.table=null; dem.sieges=[]; aller("demande"); }),
-      choix(false,"Salle d'en face","À table, puis à la carte. "+consosTxt()+"."+(reste3===null?"":reste3>0?" "+pl(reste3,"place")+" "+(reste3>1?"restantes":"restante")+".":" Complet pour l'instant."),"",config.prix.entree,()=>{ dem.offre="s3"; dem.table=null; dem.sieges=[]; aller("demande"); }),
-      h("p",{class:"aide"},"Tables VIP au pied de la scène : "+mad(config.prix.vip)+". Parking et voiturier sur place, les enfants sont les bienvenus. Chaque invité reçoit sa carte de membre fondateur.")));
-  majMesResas();
+      h("span",{class:"script"},"la soirée des membres fondateurs"),h("h1",null,"MEMPHIS"),
+      h("span",{class:"quand"},"Dimanche 6 décembre · 16h – 22h"),h("span",{class:"quand"},"El Cenador · phare d'El Hank"),
+      h("button",{class:"bt fort seul",id:"cta",type:"button",onclick:()=>{ const f=$("#formules"); if(f) f.scrollIntoView({behavior:"smooth",block:"start"}); }},h("span",null,"Réserver ma place"),h("b",null,"dès "+p.entree+" MAD")),
+      h("div",{class:"puces"},quand?h("span",null,quand):null,h("span",{id:"reste-hero"}))),
+    h("div",{class:"corps"},h("div",{id:"mes-resas"}),
+      ouvert?null:h("p",{class:"alerte"},"Les réservations en ligne sont fermées pour le moment.")),
+    h("section",{class:"l-bloc"},tete("un dimanche chez Serge","Six heures de musique, à table ou sur la piste"),
+      h("p",{class:"chapo-l"},"Serge vous reçoit au pied du phare d'El Hank. Sur scène, sept musiciens : une chanteuse et un chanteur soul, saxophone, piano, guitare, basse, batterie. Aux platines, le DJ. Devant le groupe, la piste de danse."),
+      h("p",{class:"chapo-l"},"Rock'n'roll, soul, rhythm'n'blues : d'Elvis à Otis Redding, rien que des titres que vous connaissez par cœur.")),
+    h("section",{class:"l-bloc"},tete("le programme","De 16 heures à 22 heures"),
+      h("ol",{class:"prog"},
+        heure("16h","Les portes s'ouvrent","Les tapas, les premiers disques, le soleil qui descend sur l'océan."),
+        heure("18h","La paella arrive","Le groupe monte sur scène pour son tour de chant."),
+        heure("19h30","La revue soul","Une heure de tubes en direct. La piste est à vous."),
+        heure("20h30","Le DJ reprend la main","Jusqu'au dernier disque, à 22 heures."))),
+    h("section",{class:"l-bloc",id:"formules"},tete("les formules","Choisissez votre place"),
+      h("p",{class:"direct",id:"reste-tables"}),
+      h("article",{class:"offre vip"},h("div",{class:"o-tete"},h("div",null,h("span",{class:"o-sur"},"Au pied de la scène"),h("h3",null,"Table VIP")),prix("",p.vip)),
+        liste(MENU,"Vous choisissez votre table et vos places sur le plan","Carte de membre fondateur Platine"),
+        h("button",{class:"bt fort seul",type:"button",disabled:!ouvert,onclick:versTable},h("span",null,"Choisir ma table"),h("b",null,"›"))),
+      h("article",{class:"offre"},h("div",{class:"o-tete"},h("div",null,h("span",{class:"o-sur"},"Salle du concert"),h("h3",null,"Table")),prix("",p.std)),
+        liste(MENU,"Le groupe en direct, la piste devant vous","Carte de membre fondateur Or"),
+        h("button",{class:"bt seul",type:"button",disabled:!ouvert,onclick:versTable},"Choisir ma table")),
+      h("article",{class:"offre"},h("div",{class:"o-tete"},h("div",null,h("span",{class:"o-sur"},"Salle écran ou salle d'en face"),h("h3",null,"Entrée")),prix("",p.entree)),
+        liste(inclus().replace(/^1 /,"Une ").replace(" et 1 "," et une ")+" "+(config.consos>1?"offertes":"offerte"),"Salle écran : le concert sur écran, le DJ, la piste","Salle d'en face : à table, puis à la carte","Carte de membre fondateur Argent"),
+        h("p",{class:"direct",id:"reste-3"}),
+        h("div",{class:"duo-bt"},h("button",{class:"bt",type:"button",disabled:!ouvert,onclick:versEntree("entree")},"Salle écran"),h("button",{class:"bt",type:"button",disabled:!ouvert,onclick:versEntree("s3")},"Salle d'en face")))),
+    h("section",{class:"l-bloc"},tete("membre fondateur","Votre carte, dès le premier soir"),
+      h("div",{class:"carte-m","aria-hidden":"true"},h("span",{class:"script"},"Les Dimanches de Serge"),h("b",null,"MEMBRE FONDATEUR"),h("span",{class:"num"},"N° 001 · MEMPHIS · 6 DÉC. 2026")),
+      h("p",{class:"chapo-l"},"Memphis est la première. Chaque invité repart avec sa carte de membre fondateur, numérotée : Platine, Or ou Argent selon sa formule. Gardez-la, elle vous suivra aux prochains Dimanches de Serge.")),
+    h("section",{class:"l-bloc"},tete("pratique","Venir à El Cenador"),
+      h("ul",{class:"o-liste"},h("li",null,"Dimanche 6 décembre 2026, de 16 h à 22 h"),h("li",null,"El Cenador, phare d'El Hank, Casablanca"),h("li",null,"Parking et voiturier sur place"),h("li",null,"Les enfants sont les bienvenus")),
+      h("a",{class:"bt seul",href:"https://www.google.com/maps/search/?api=1&query=El+Cenador+El+Hank+Casablanca",target:"_blank",rel:"noopener"},"Ouvrir l'itinéraire")),
+    h("section",{class:"l-bloc"},tete("vos questions","Avant de réserver"),
+      qr("Puis-je choisir ma place ?","Oui. En salle du concert, vous voyez le plan en direct et vous touchez les places que vous voulez. Les places déjà prises sont grisées."),
+      qr("Comment se passe le paiement ?","Votre réservation bloque vos places. Le règlement se fait ensuite par lien de paiement ou par virement, et votre billet passe à « confirmé » dès réception."),
+      qr("Nous venons à plusieurs, comment faire ?","Une seule réservation suffit, jusqu'à 12 personnes. Vous recevez un billet avec un QR code, que vous pouvez envoyer à vos invités."),
+      qr("Que présenter à l'entrée ?","Votre billet, sur votre téléphone. Votre carte de membre fondateur vous est remise à ce moment-là."),
+      wa?h("a",{class:"bt seul",href:wa,target:"_blank",rel:"noopener"},"Une autre question ? Écrivez-nous sur WhatsApp"):null),
+    h("section",{class:"l-bloc fin"},h("span",{class:"script"},"à dimanche"),
+      h("button",{class:"bt fort seul",type:"button",onclick:()=>{ const f=$("#formules"); if(f) f.scrollIntoView({behavior:"smooth",block:"start"}); }},h("span",null,"Réserver ma place"),h("b",null,"›")),
+      h("p",{class:"aide"},"Les Dimanches de Serge, by Serge Production")));
+  majAccueil(); majMesResas();
 }
 async function majMesResas(){
   const liste=codes(); if(!liste.length||!sb) return;
