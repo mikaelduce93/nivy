@@ -93,8 +93,8 @@ main{padding:14px 0 96px;gap:14px}
 const sb = window.supabase ? window.supabase.createClient(BASE_URL, BASE_CLE) : null;
 const LIEN_CLIENT = new URL("./", location.href).href;
 const STATUTS = {attente:"Attente paiement",option:"Option",confirmee:"Confirmée",arrivee:"Arrivée",sortie:"Sortie",annulee:"Annulée"};
-const ZONES = {s1:"Salle du concert",s2:"Salle écran",s3:"Salle d'en face"};
-const CATS = {vip:["vip","VIP"],std:["std","Normale"],entree:["s2","Entrée"],s3:["s3","En face"]};
+const ZONES = {s1:"Salle du concert",s2:"Salle écran",s3:"Salle vue océan"};
+const CATS = {vip:["vip","VIP"],std:["std","Normale"],entree:["s2","Entrée"],s3:["s3","Vue océan"]};
 const VUES = ["service","plan","registre","reglages"];
 const MSG = {complet:"Plus assez de places libres : la réservation ne peut pas être validée telle quelle.",acces_refuse:"Votre accès ne permet pas cette action.",annulee:"Cette réservation est annulée.",email_invalide:"Adresse e-mail invalide.",mot_de_passe_court:"Le mot de passe doit faire au moins 8 caractères.",soi_meme:"Vous ne pouvez pas retirer votre propre accès."};
 let equipe=false, admin=false, moi="";
@@ -553,7 +553,7 @@ function formResa(o){
     e.preventDefault(); err.hidden=true;
     const nom=f.nom.trim()||(o.porte?"Sur place":"");
     if(!nom){ err.textContent="Indiquez le nom de la réservation."; err.hidden=false; return; }
-    if(f.statut!=="annulee"){ const l=libre(); if(f.pers>l){ const ou=zone==="s1"?"à cette table":"dans la salle d'en face"; err.textContent= l>0 ? "Il reste "+pl(l,"place")+" "+ou+"." : (zone==="s1"?"Cette table est complète.":"La salle d'en face est complète."); err.hidden=false; return; } }
+    if(f.statut!=="annulee"){ const l=libre(); if(f.pers>l){ const ou=zone==="s1"?"à cette table":"dans la salle vue océan"; err.textContent= l>0 ? "Il reste "+pl(l,"place")+" "+ou+"." : (zone==="s1"?"Cette table est complète.":"La salle vue océan est complète."); err.hidden=false; return; } }
     const d={zone,nom,tel:f.tel.trim(),email:f.email.trim().toLowerCase(),pers:f.pers,statut:f.statut,paye:f.paye,note:f.note.trim()};
     if(f.statut!=="attente") d.expire_le=null;
     if(zone==="s1"){ d.table_id=f.table; d.sieges=f.sieges.length===f.pers?f.sieges:[]; }
@@ -577,7 +577,7 @@ function formResa(o){
     h("div",{class:"rang"}, h("button",{class:"bt fort",type:"submit"},r?"Enregistrer":"Ajouter"), h("button",{class:"bt",type:"button",onclick:retour},"Retour"), r?suppr:null)
   );
   const titre = r ? "Modifier la réservation" : (o.porte?"Entrée sur place":(zone==="s2"?"Réserver des entrées":"Nouvelle réservation"));
-  const sous = zone==="s2" ? "Salle écran · "+mad(config.prix.entree)+" par entrée, "+pl(config.consos,"consommation")+" "+(config.consos>1?"offertes":"offerte") : zone==="s3" ? "Salle d'en face · entrée "+mad(config.prix.entree)+" avec "+pl(config.consos,"consommation")+", puis à la carte" : "Salle du concert";
+  const sous = zone==="s2" ? "Salle écran · "+mad(config.prix.entree)+" par entrée, "+pl(config.consos,"consommation")+" "+(config.consos>1?"offertes":"offerte") : zone==="s3" ? "Salle vue océan · entrée "+mad(config.prix.entree)+" avec "+pl(config.consos,"consommation")+", puis à la carte" : "Salle du concert";
   ouvrir([tete(titre,sous),form],{type:"form"});
 }
 
@@ -585,12 +585,12 @@ function formResa(o){
 let salleVue="s1";
 function vuePlan(racine){
   racine.append(h("div",{class:"mini",id:"tuiles"}),h("p",{class:"aide num",id:"recette"}),
-    h("div",{class:"seg",id:"seg",role:"group","aria-label":"Salle affichée"},[["s1","Concert"],["s2","Écran"],["s3","En face"]].map(([k,v])=>h("button",{type:"button","data-s":k,onclick:()=>{ salleVue=k; majPlan(); }},v))),
+    h("div",{class:"seg",id:"seg",role:"group","aria-label":"Salle affichée"},[["s1","Concert"],["s2","Écran"],["s3","Vue océan"]].map(([k,v])=>h("button",{type:"button","data-s":k,onclick:()=>{ salleVue=k; majPlan(); }},v))),
     h("div",{class:"salle",id:"salle"}));
 }
 function majPlan(){
   const b=bilan(), t=(c,l,v,p)=>h("div",{class:c},h("span",null,l),h("b",{class:"num"},v),h("small",{class:"num"},p));
-  $("#tuiles").replaceChildren(t("v","VIP",b.vipO+"/"+b.vipP,"places"),t("","Tables",b.stdO+"/"+b.stdP,"places"),t("e","Écran",String(b.e),b.pres+" sur place"),t("f","En face",b.o3+"/"+config.cap3,"places"));
+  $("#tuiles").replaceChildren(t("v","VIP",b.vipO+"/"+b.vipP,"places"),t("","Tables",b.stdO+"/"+b.stdP,"places"),t("e","Écran",String(b.e),b.pres+" sur place"),t("f","Vue océan",b.o3+"/"+config.cap3,"places"));
   $("#recette").textContent="Recette prévue "+mad(b.prevu)+", dont "+mad(b.paye)+" payés"+(b.attente?" · "+pl(b.attente,"paiement")+" en attente":"")+".";
   for(const bt of document.querySelectorAll("#seg button")) bt.setAttribute("aria-pressed",String(bt.dataset.s===salleVue));
   const z=$("#salle");
@@ -620,7 +620,7 @@ function majPlan(){
 }
 
 /* ---------- Vue : registre ---------- */
-const FILTRES=[["tout","Toutes"],["attente","À encaisser"],["prevenir","À prévenir"],["s1","Concert"],["s2","Écran"],["s3","En face"],["option","À confirmer"],["attendus","Attendus"],["arrivee","Sur place"],["expiree","Expirées"],["annulee","Annulées"]];
+const FILTRES=[["tout","Toutes"],["attente","À encaisser"],["prevenir","À prévenir"],["s1","Concert"],["s2","Écran"],["s3","Vue océan"],["option","À confirmer"],["attendus","Attendus"],["arrivee","Sur place"],["expiree","Expirées"],["annulee","Annulées"]];
 const ouvertes=new Set();
 function ligneCourte(r){
   if(ouvertes.has(r.id)){ const el=ligneResa(r,false);
@@ -694,9 +694,9 @@ function vueReglages(racine){
       h("div",{class:"duo"},nb("p-vip","Table VIP (MAD)","prix_vip"),nb("p-std","Table normale (MAD)","prix_std")),
       h("div",{class:"duo"},nb("p-ent","Entrée écran et en face (MAD)","prix_entree"),nb("p-con","Consommations par entrée","consos")),
       h("p",{class:"aide"},"La page client reprend ces tarifs en moins d'une minute. Les réservations déjà faites en ligne gardent le montant affiché au client.")),
-    h("section",{class:"bloc"},h("header",null,h("h2",null,"Salle écran et salle d'en face")),
+    h("section",{class:"bloc"},h("header",null,h("h2",null,"Salle écran et salle vue océan")),
       h("div",{class:"duo"},nb("objectif2","Objectif d'entrées sur la journée","objectif2"),nb("cap2","Personnes en même temps (repère)","cap2")),
-      nb("cap3","Places de la salle d'en face","cap3"),
+      nb("cap3","Places de la salle vue océan","cap3"),
       h("p",{class:"aide"},"La salle écran n'est jamais bloquée : l'objectif et le repère servent seulement d'indicateurs.")),
     h("section",{class:"bloc"},h("header",null,h("h2",null,"Tables VIP")),
       h("div",{class:"lignes"},S1.map(t=>h("button",{class:"bascule",type:"button",role:"switch","aria-checked":String(estVip(t.id)),onclick:()=>{ sauverVip(t.id,!estVip(t.id)).catch(()=>{}); }},h("span",null,h("strong",null,t.nom)," · "+pl(places(t),"place")),h("i"))))),

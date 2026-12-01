@@ -313,6 +313,13 @@ body.tunnel main{padding-bottom:18px}
 .plan .tb:focus-visible .forme{stroke:#fff;stroke-width:6}
 .acc-legende .v::first-letter,.acc-legende span:nth-child(2)::first-letter{font-size:1.2em}
 .pastilles .puce-bt{background:var(--ambre);color:var(--encre);border-color:var(--ambre);flex:1;min-width:0;padding:0 4px;font-size:clamp(11.5px,3.4vw,13px);letter-spacing:0;text-transform:none}
+/* Les deux salles sans table : cartes avec dessin */
+.zone-bt{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:62px;padding:8px 11px;background:linear-gradient(160deg,var(--panneau-2),var(--panneau))}
+.zone-bt .z-tete{display:flex;align-items:center;gap:7px;min-width:0}
+.zone-bt .z-ico{flex:none;width:22px;height:22px;color:var(--ambre)}
+.zone-bt strong{white-space:nowrap;font-size:clamp(13px,3.75vw,15px)}
+.zone-bt .l2{white-space:normal;overflow:visible;line-height:1.25;font-size:clamp(10.5px,2.95vw,12px)}
+@media (max-height:700px){.zone-bt{min-height:54px;padding:6px 10px}}
 </style>
 </head>
 <body>
@@ -451,7 +458,10 @@ function vueAccueil(v){
   const wa=D&&D.whatsapp?"https://wa.me/"+String(D.whatsapp).replace(/\D/g,"")+"?text="+encodeURIComponent("Bonjour, une question sur Memphis, dimanche 6 décembre."):null;
   const dernier=codes().slice(-1)[0];
   const entree=o=>()=>{ dem.offre=o; dem.table=null; dem.sieges=[]; aller("demande"); };
-  const zone=(id,titre,sous,o)=>h("button",{class:"zone-bt",id,type:"button",disabled:!ouvert,onclick:entree(o)},h("strong",null,titre),h("span",{class:"l2"},sous));
+  // Les deux salles sans table : une carte chacune, avec son dessin (l'écran, l'océan)
+  const ico=d=>s("svg",{class:"z-ico",viewBox:"0 0 48 48",width:40,height:40,fill:"none",stroke:"currentColor","stroke-width":2.6,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"},...d.map(x=>s("path",{d:x})));
+  const ICO={ecran:["M6 9h36v24H6z","M17 41h14","M24 33v8","M20 17l9 4.5-9 4.5z"],ocean:["M4 20c4-4 7-4 10 0s7 4 10 0 7-4 10 0 7 4 10 0","M4 30c4-4 7-4 10 0s7 4 10 0 7-4 10 0 7 4 10 0","M4 40c4-4 7-4 10 0s7 4 10 0 7-4 10 0 7 4 10 0","M31 9a5 5 0 1 0 .1 0"]};
+  const zone=(id,quoi,titre,sous,o)=>h("button",{class:"zone-bt",id,type:"button",disabled:!ouvert,onclick:entree(o)},h("span",{class:"z-tete"},ico(ICO[quoi]),h("strong",null,titre)),h("span",{class:"l2"},sous));
   const programme=()=>volet("le programme","De 16 heures à 22 heures",
     h("p",{class:"chapo-l"},"Sur scène, sept musiciens : une chanteuse et un chanteur soul, saxophone, piano, guitare, basse, batterie. Aux platines, le DJ. Blues, soul, rock'n'roll et rhythm'n'blues, d'Elvis à Otis Redding."),
     h("ol",{class:"prog"},
@@ -482,8 +492,8 @@ function vueAccueil(v){
     h("div",{class:"plan plan-acc",id:"plan-acc"}),
     h("p",{class:"zones-t"},"Sans table : entrée ",h("b",{class:"num"},p.entree+" MAD"),", "+inclus().replace(" et "," + ")),
     h("div",{class:"zones"},
-      zone("z-ecran","Salle écran","sur écran, DJ et piste","entree"),
-      zone("z-face","Salle d'en face",["à la carte",h("span",{id:"reste-3"})],"s3")),
+      zone("z-ecran","ecran","Salle écran","Concert sur grand écran, DJ, piste","entree"),
+      zone("z-face","ocean","Salle vue océan",["Face à l'océan, à la carte",h("span",{id:"reste-3"})],"s3")),
     h("nav",{class:"pastilles","aria-label":"En savoir plus"},
       h("button",{type:"button",id:"p-prog",onclick:programme},dernier?"Programme":"Le programme"),
       h("button",{type:"button",id:"p-prat",onclick:pratique},dernier?"Pratique":"Pratique et paiement"),
@@ -570,7 +580,7 @@ function majDemande(){
       l("Votre table", T1[dem.table].nom+(dem.offre==="vip"?" · VIP":"")+" · "+(dem.sieges.length?(dem.sieges.length>1?"places ":"place ")+dem.sieges.map(i=>i+1).join(", "):"placés par l'équipe")),
       l("Compris","Tapas, plat et concert"),l("En plus","Les boissons")]
     : dem.offre==="entree" ? [l("Salle écran","Concert sur écran, DJ, piste"),l("Compris",inclus())]
-    : [l("Salle d'en face","Assis, puis à la carte"),l("Compris",inclus())];
+    : [l("Salle vue océan","Assis, puis à la carte"),l("Compris",inclus())];
   $("#billet").replaceChildren(
     h("div",{class:"haut"},h("b",null,"MEMPHIS"),h("span",null,"6 DÉC. · 16H – 22H")),h("hr"),
     ...lignes,l("Offert","Votre carte de membre fondateur"),h("hr"),
@@ -691,7 +701,7 @@ async function suivre(){
 /* ----- Onglets : la carte, la carte de membre ----- */
 function vueCarte(v){
   v.append(h("div",{class:"corps"},h("h1",{class:"titre-onglet"},"La carte"),
-    h("p",{class:"aide"},"La carte d'El Cenador, servie dans la salle d'en face en plus de l'entrée. Prix en MAD, indicatifs : la carte remise à table fait foi."),
+    h("p",{class:"aide"},"La carte d'El Cenador, servie dans la salle vue océan en plus de l'entrée. Prix en MAD, indicatifs : la carte remise à table fait foi."),
     CARTE.map(([t,note,l])=>h("details",{class:"sec"},h("summary",null,t,h("span",{class:"num"},pl(l.length,"plat"))),note?h("p",{class:"aide"},note):null,h("ul",null,l.map(([n,p])=>h("li",null,h("span",null,n),h("span",{class:"num"},String(p)))))))));
 }
 function vueMembre(v){
@@ -699,7 +709,7 @@ function vueMembre(v){
   v.append(h("div",{class:"corps"},h("span",{class:"script",style:"font-size:22px"},"membre fondateur"),h("h1",{class:"titre-onglet"},"Votre carte"),
     h("p",{class:"aide"},"Cette première soirée est celle des membres fondateurs. Chaque invité reçoit sa carte numérotée à l'arrivée ; elle ouvrira des avantages pour les dimanches suivants."),
     niv("#e6e4df","Platine","Table VIP"),niv("#f2a23a","Or","Table en salle du concert"),
-    niv("#9fb0c8","Argent","Entrée salle écran ou salle d'en face : votre boisson et votre tapas offertes se prennent avec la carte."),
+    niv("#9fb0c8","Argent","Entrée salle écran ou salle vue océan : votre boisson et votre tapas offertes se prennent avec la carte."),
     h("a",{class:"bt fort seul",href:"#reserver"},"Réserver ma place")));
 }
 
