@@ -408,6 +408,11 @@ function monterBillet(b){
   window.scrollTo(0,0);
   if(attente) minuterie=setInterval(suivre,20000);
 }
+// lien reçu par WhatsApp : ouvre le billet du code indiqué
+async function ouvrirBillet(c){
+  try{ const {data}=await sb.rpc("suivi",{p_code:c}); if(data){ memoriser(data.code); monterBillet(data); return; } }catch(e){}
+  toast("Réservation introuvable : vérifiez le code."); location.hash="#reserver";
+}
 async function suivre(){
   if(vue!=="billet"||!billetCourant||document.hidden) return;
   try{ const {data}=await sb.rpc("suivi",{p_code:billetCourant.code}); if(data&&data.etat!==billetCourant.etat) monterBillet(data); }catch(e){}
@@ -432,6 +437,8 @@ function vueMembre(v){
 const VUES={reserver:vueAccueil,table:vueTable,demande:vueDemande,"la-carte":vueCarte,membre:vueMembre};
 function route(){
   let v=location.hash.slice(1);
+  const lienCode=/^billet-([A-Za-z0-9]{4,10})$/.exec(v);
+  if(lienCode){ ouvrirBillet(lienCode[1].toUpperCase()); return; }
   if(v==="billet"){ if(billetCourant){ monterBillet(billetCourant); marquer("reserver"); return; } v="reserver"; }
   if(!VUES[v]) v="reserver";
   if((v==="table"||v==="demande")&&D&&!D.ouvert) v="reserver";

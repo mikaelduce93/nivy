@@ -157,7 +157,8 @@ function lireResa(d){
   return {id:d.id,zone,table:T1[d.table_id]?d.table_id:S1[0].id,nom:String(d.nom||""),tel:String(d.tel||""),pers:Math.max(1,Math.floor(Number(d.pers))||1),statut,paye:!!d.paye,
     sieges:Array.isArray(d.sieges)?[...new Set(d.sieges.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<20))].sort((a,b)=>a-b):[],
     note:String(d.note||""),noteReglee:!!d.note_reglee,consos:Math.max(0,Math.floor(Number(d.consos))||0),code:String(d.code||""),
-    expire:d.expire_le||null,montant:Math.max(0,Number(d.montant)||0),origine:String(d.origine||"resa"),cree:d.cree_le||null};
+    expire:d.expire_le||null,montant:Math.max(0,Number(d.montant)||0),origine:String(d.origine||"resa"),cree:d.cree_le||null,
+    payeLe:d.paye_le||null,payePar:String(d.paye_par||""),payeMoyen:String(d.paye_moyen||""),confirmeLe:d.confirme_le||null,relanceLe:d.relance_le||null};
 }
 let enCharge=false, aRecharger=false, pret=false;
 async function charger(){
@@ -194,8 +195,40 @@ function ecrire(fn){
 function code6(){ const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let c=""; for(let i=0;i<6;i++) c+=a[Math.floor(Math.random()*a.length)]; return c; }
 const COL={statut:"statut",consos:"consos",noteReglee:"note_reglee",paye:"paye"};
 function majResa(r,champs){ const d={}; for(const [k,v] of Object.entries(champs)) d[COL[k]||k]=v; ecrire(()=>sb.from("reservations").update(d).eq("id",r.id)).catch(()=>{}); }
+const MOYENS={virement:"Virement",lien:"Lien de paiement",especes:"Espèces"};
+const NOMS_OFFRE={vip:"Table VIP",std:"Table",entree:"Entrée salle écran",s3:"Entrée + table à la carte"};
+// numéro au format WhatsApp : 06 12 34 56 78 devient 212612345678
+function telWa(t){ let d=String(t||"").replace(/\D/g,""); if(d.startsWith("00")) d=d.slice(2); if(d.length===10&&d[0]==="0") d="212"+d.slice(1); return d.length>=11?d:""; }
+const lienBillet = r => LIEN_CLIENT+"#billet-"+r.code;
+const resume = r => NOMS_OFFRE[catDe(r)]+", "+pl(r.pers,"personne");
+function texteConfirmation(r){
+  return "Bonjour"+(r.nom?" "+r.nom:"")+", votre paiement est bien reçu. Votre réservation Memphis "+r.code+" est confirmée : "+resume(r)+".\n\nDimanche 6 décembre, de 16 h à 22 h, à El Cenador (phare d'El Hank).\nVotre billet : "+lienBillet(r)+"\n\nPrésentez ce code à l'arrivée : votre carte de membre fondateur vous y sera remise. À dimanche !";
+}
+function texteRelance(r){
+  return "Bonjour"+(r.nom?" "+r.nom:"")+", votre réservation Memphis "+r.code+" ("+resume(r)+", "+mad(prixDe(r))+") attend son règlement."+(r.expire?" Vos places sont gardées jusqu'au "+jourHeure(r.expire)+".":"")+"\n\nPour régler : "+lienBillet(r)+"\nPar virement, indiquez le code "+r.code+" en motif et envoyez-nous le reçu ici. Merci !";
+}
+// bouton WhatsApp : ouvre la conversation avec le message prêt, et note l'envoi
+function btWa(r,genre,fort){
+  const tel=telWa(r.tel), conf=genre==="confirmation";
+  if(!tel) return h("span",{class:"aide"},"Pas de numéro WhatsApp valable pour ce client.");
+  return h("a",{class:"bt petit"+(fort?" fort":""),href:"https://wa.me/"+tel+"?text="+encodeURIComponent(conf?texteConfirmation(r):texteRelance(r)),target:"_blank",rel:"noopener",
+    onclick:()=>{ majResa(r,conf?{confirme_le:new Date().toISOString()}:{relance_le:new Date().toISOString()}); if(feuille==="paiement") fermer(); }},
+    conf?(r.confirmeLe?"Renvoyer la confirmation":"Envoyer la confirmation WhatsApp"):(r.relanceLe?"Relancer encore":"Relancer sur WhatsApp"));
+}
+const aPrevenir = r => actif(r)&&r.paye&&!r.confirmeLe&&!venu(r)&&!!telWa(r.tel);
 function paiementRecu(r){
-  ecrire(()=>sb.rpc("confirmer_paiement",{p_id:r.id})).then(x=>toast(x&&x.data&&x.data.places_a_revoir?"Paiement noté. Les places précises étaient reprises : replacez ce client.":"Paiement noté : réservation confirmée")).catch(()=>{});
+  const valider=m=>ecrire(()=>sb.rpc("confirmer_paiement",{p_id:r.id,p_moyen:m})).then(x=>{
+    const revoir=x&&x.data&&x.data.places_a_revoir;
+    ouvrir([tete("Paiement noté",r.nom+" · "+r.code+" · "+MOYENS[m]),
+      revoir?h("p",{class:"alerte"},"Les places précises étaient reprises : replacez ce client avant de lui écrire."):null,
+      h("p",null,"Prévenez le client : le message contient son billet."),
+      btWa(r,"confirmation",true),
+      h("button",{class:"bt petit",type:"button",onclick:fermer},"Plus tard")],"paiement");
+  }).catch(()=>{});
+  ouvrir([tete("Paiement reçu ?",r.nom+" · "+r.code),
+    h("p",null,h("strong",{class:"num"},mad(prixDe(r)))," à retrouver sur le compte avant de valider. Référence attendue : ",h("strong",{class:"num"},r.code),"."),
+    ...Object.entries(MOYENS).map(([k,v])=>h("button",{class:"bt fort",type:"button",id:"moyen-"+k,onclick:()=>valider(k)},"Oui, reçu "+(k==="especes"?"en espèces":"par "+v.toLowerCase()))),
+    h("button",{class:"bt petit",type:"button",onclick:fermer},"Pas encore")],"paiement");
 }
 const sauverReglage = champs => ecrire(()=>sb.from("reglages").update(champs).eq("id",1));
 const sauverVip = (id,v) => ecrire(()=>sb.from("tables_salle").update({vip:v}).eq("id",id));
@@ -221,12 +254,16 @@ function ligneResa(r,compact){
   if(r.origine==="web") info.append(h("span",null,"en ligne"));
   el.append(info);
   if(r.statut==="attente"&&r.expire) el.append(h("div",{class:"resa-info"},h("span",{class:exp?"":"alerte"},exp?"Délai de paiement dépassé depuis "+jourHeure(r.expire)+" : places remises en vente":"Places bloquées jusqu'à "+jourHeure(r.expire))));
+  if(r.paye&&r.payeLe) el.append(h("div",{class:"resa-info"},h("span",null,"Payé"+(r.payeMoyen==="especes"?" en espèces":MOYENS[r.payeMoyen]?" par "+MOYENS[r.payeMoyen].toLowerCase():"")+" le "+jourHeure(r.payeLe)+(r.payePar?" · noté par "+r.payePar.split("@")[0]:"")),h("span",null,r.confirmeLe?"Confirmation envoyée":"Client pas encore prévenu")));
+  if(r.statut==="attente"&&r.relanceLe) el.append(h("div",{class:"resa-info"},h("span",null,"Relancé le "+jourHeure(r.relanceLe))));
   if(r.zone==="s1"&&r.sieges.length) el.append(h("div",{class:"resa-info"},h("span",{class:"num"},(r.sieges.length>1?"Places ":"Place ")+r.sieges.map(i=>i+1).join(", "))));
   if(r.note) el.append(h("div",{class:"resa-info"},h("span",null,"Note : "+r.note)));
   const mes=cartesDe(r.id);
   if(mes.length) el.append(h("div",{class:"resa-info"},h("span",null,"Cartes "+mes.length+"/"+r.pers+" :"),mes.map(c=>h("button",{class:"puce",type:"button",onclick:()=>feuilleCarte(c.id)},c.id))));
   const act=h("div",{class:"rang"});
   if(r.statut!=="annulee"&&!r.paye) act.append(h("button",{class:"bt petit"+(r.statut==="attente"?" fort":""),type:"button",onclick:()=>paiementRecu(r)},"Paiement reçu"));
+  if(r.statut==="attente"&&!exp&&r.tel) act.append(btWa(r,"relance"));
+  if(actif(r)&&r.paye&&!venu(r)&&r.tel) act.append(btWa(r,"confirmation",!r.confirmeLe));
   if(actif(r)){
     if(r.statut==="arrivee"){
       if(r.zone==="s2") act.append(h("button",{class:"bt petit",type:"button",onclick:()=>majResa(r,{statut:"sortie"})},"Marquer sorti"));
@@ -475,7 +512,7 @@ function majPlan(){
 }
 
 /* ---------- Vue : registre ---------- */
-const FILTRES=[["tout","Toutes"],["attente","À encaisser"],["s1","Concert"],["s2","Écran"],["s3","En face"],["option","À confirmer"],["attendus","Attendus"],["arrivee","Sur place"],["expiree","Expirées"],["annulee","Annulées"]];
+const FILTRES=[["tout","Toutes"],["attente","À encaisser"],["prevenir","À prévenir"],["s1","Concert"],["s2","Écran"],["s3","En face"],["option","À confirmer"],["attendus","Attendus"],["arrivee","Sur place"],["expiree","Expirées"],["annulee","Annulées"]];
 const ouvertes=new Set();
 function ligneCourte(r){
   if(ouvertes.has(r.id)){ const el=ligneResa(r,false);
@@ -483,12 +520,13 @@ function ligneCourte(r){
     return el; }
   const cat=catDe(r), exp=expiree(r);
   const geste = r.statut==="attente"&&!exp&&filtre.f==="attente" ? ["Paiement reçu",()=>paiementRecu(r)]
+    : filtre.f==="prevenir" ? null
     : (r.statut==="option"||r.statut==="confirmee") ? ["Arrivé",()=>majResa(r,{statut:"arrivee"})] : null;
   return h("div",{class:"resa rc "+CATS[cat][0]+(actif(r)?"":" annulee")},
     h("button",{class:"ent",type:"button","aria-expanded":"false",onclick:()=>{ ouvertes.add(r.id); majRegistre(); }},
       h("strong",null,r.nom||"Sans nom"),
       h("span",{class:"num"},r.pers+" pers. · "+(r.zone==="s1"?(T1[r.table]?T1[r.table].nom:"Table ?")+(cat==="vip"?" VIP":""):ZONES[r.zone])+" · "+mad(prixDe(r))+(r.paye?" · payé":""))),
-    geste ? h("button",{class:"bt petit fort",type:"button",onclick:geste[1]},geste[0]) : h("span",{class:"pastille "+(exp?"expiree":r.statut)},exp?"Expirée":STATUTS[r.statut]));
+    filtre.f==="prevenir" ? btWa(r,"confirmation",true) : geste ? h("button",{class:"bt petit fort",type:"button",onclick:geste[1]},geste[0]) : h("span",{class:"pastille "+(exp?"expiree":r.statut)},exp?"Expirée":STATUTS[r.statut]));
 }
 function vueRegistre(racine){
   racine.append(
@@ -505,6 +543,7 @@ function filtrees(){
   return R.filter(r=>{
     if(f==="expiree"){ if(!expiree(r)) return false; }
     else if(f==="attente"){ if(r.statut!=="attente"||expiree(r)) return false; }
+    else if(f==="prevenir"){ if(!aPrevenir(r)) return false; }
     else if(ZONES[f]){ if(r.zone!==f||!actif(r)) return false; }
     else if(f==="attendus"){ if(!(r.statut==="option"||r.statut==="confirmee")) return false; }
     else if(f==="tout"){ if(!actif(r)&&!q) return false; }
@@ -514,7 +553,7 @@ function filtrees(){
 }
 function majRegistre(){
   const l=filtrees(), b=bilan();
-  for(const bt of document.querySelectorAll("#filtres button")){ bt.setAttribute("aria-pressed",String(bt.dataset.f===filtre.f)); if(bt.dataset.f==="attente") bt.textContent="À encaisser"+(b.attente?" ("+b.attente+")":""); }
+  for(const bt of document.querySelectorAll("#filtres button")){ bt.setAttribute("aria-pressed",String(bt.dataset.f===filtre.f)); if(bt.dataset.f==="attente") bt.textContent="À encaisser"+(b.attente?" ("+b.attente+")":""); if(bt.dataset.f==="prevenir"){ const n=R.filter(aPrevenir).length; bt.textContent="À prévenir"+(n?" ("+n+")":""); } }
   $("#cptR").textContent=b.arrives+" venus / "+b.inscrits+" inscrits";
   $("#lignes").replaceChildren(...(l.length?l.map(ligneCourte):[h("p",{class:"vide"},R.length?"Aucune réservation ne correspond.":"Le registre est vide. Les réservations en ligne arrivent ici toutes seules.")]));
 }
